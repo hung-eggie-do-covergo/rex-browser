@@ -2,7 +2,7 @@
 
 **Your coding agent is stuck at a login. Sign in from your iPad, and it carries on in the same Chrome.**
 
-rex-browser runs Chrome on your Mac and shows it on your iPad, inside the [Rex](https://www.superlogical.com/rex) app. You
+rex-browser runs Chrome on your Mac. Your agent uses it from the command line, and you can see and use it on your iPad, inside the [Rex](https://www.superlogical.com/rex) app. You
 tap, scroll and type there, and it happens in the Chrome on the Mac. The login stays on the Mac, where your agent needs it.
 
 ![A command in Rex opens a sign-in page from the Mac's Chrome on the iPad. It is signed in to, then a Wikipedia article is opened and scrolled.](docs/demo.gif)
@@ -22,7 +22,34 @@ cd rex-browser
 
 In Rex on the iPad, turn on Remote Control in the settings. That lets the Mac open a page there.
 
-## Use
+To let your agent use it, put the command on your path and add the skill, here for Claude Code:
+
+```sh
+ln -s "$PWD/rex-browser-do" ~/.local/bin/
+ln -s "$PWD/skill/rex-browser" ~/.claude/skills/
+```
+
+## Your agent uses it
+
+```sh
+rex-browser-do open https://github.com/settings/profile
+rex-browser-do look                       # the page as text, with a [number] for each thing to use
+rex-browser-do type 2 "New name"
+rex-browser-do click 9
+rex-browser-do ask "Sign in to GitHub"    # opens on your device, and waits until you tap Done
+```
+
+The browser starts by itself, and closes after two hours without use. `rex-browser-do --help` lists every command.
+
+### When it needs you
+
+- **Each agent has tabs of its own**, and can't use another's.
+- **When an agent asks**, a bar at the top says what it needs. Tap **Done**, or **Can't do it**. If several ask, they take turns.
+- **You can tell when an agent has a tab**: a row at the top says so, and the page has a frame in Rex's colours.
+- **Touch an agent's tab, or tap Take over, and it's yours.** The agent waits until you give it back. Scrolling is only looking.
+- **It opens on the device you used last**, or the one that connected to Rex last. `--on iPad` picks one.
+
+## You use it
 
 ```sh
 ./rex-browser-web --client iPad https://github.com/login
@@ -32,23 +59,11 @@ In Rex on the iPad, turn on Remote Control in the settings. That lets the Mac op
 
 - **Tap, drag and flick** as on any page. Tapping a text field brings up the keyboard.
 - **Tap the site's name** to go somewhere else.
-- **The number** is how many tabs there are. Tap it to see them.
+- **The number** is how many tabs there are. Tap it to see them, and which agent has which.
 - **The ⋮ menu** hides the toolbar, adds an extension, and sets the picture while the page moves: Automatic is as sharp as
   your connection allows, Sharp never gets lighter, and Smooth starts light for the highest frame rate.
 
 Ctrl+C on the Mac stops it and closes Chrome. Logins that a site keeps are still there next time.
-
-### For the agent
-
-While it runs, the agent can drive the same Chrome over the
-[DevTools protocol](https://chromedevtools.github.io/devtools-protocol/), for example with Playwright's `connectOverCDP`. The
-port is the first line of this file:
-
-```sh
-head -1 ~/Library/Application\ Support/rex-browser/profile/DevToolsActivePort
-```
-
-The agent can't call you to the iPad or hear when you are done yet. For now, you tell it.
 
 ### Extensions
 
@@ -89,14 +104,18 @@ are skipped rather than piling up. There are no dependencies.
   you won't find it in Chrome's profile menu.
 - **It listens on loopback only.** The iPad reaches it through Rex.
 - **The link holds a secret** that changes every run. Whoever has the link and can reach the port controls that Chrome, so don't share it.
-- **Any program on the Mac can use the DevTools port** while it runs. That is how the agent gets in, and it means the agent can
-  reach whatever you are signed in to there, including an unlocked password manager.
+- **An agent can use whatever you are signed in to there**, so only sign in to what it may use. It can't open an extension's pages,
+  see a password you typed with `look`, or use a tab while you have it. This guards against mistakes, not against a malicious
+  program: anything running as you on the Mac can get around it.
+- **Chrome's DevTools port is off.** `--devtools` turns it on, for Playwright and the like, and then any program on the Mac can
+  control everything in that Chrome, including an unlocked password manager. The terminal version always has it on.
 - **It doesn't log or save** what you type or the pictures, and Chrome's own password saving is off.
 
 ## What doesn't work
 
 - Sites with strict bot checks, such as claude.ai, may not let you in. They can tell that a program controls this Chrome.
-- Dropdown menus (`<select>`) don't show their list on your device.
+- Dropdown menus (`<select>`) don't show their list on your device. Agents can choose from them.
+- Agents don't see frames from another site.
 - Passkeys from iCloud, the Mac, a security key or a phone's QR code. Only an extension's can work, such as Bitwarden's.
 - Downloads, file uploads and HTTP password prompts.
 - `--client` can fail for about a minute after Rex restarts on the iPad, while the old connection is still listed.
@@ -118,5 +137,5 @@ in a terminal. Look there first if that is what you want.
 
 ## License
 
-[Apache-2.0](LICENSE). Not affiliated with Superlogical, Google or Bitwarden. The demo shows Wikipedia's
+[Apache-2.0](LICENSE). Not affiliated with Superlogical, Anthropic, Google or Bitwarden. The demo shows Wikipedia's
 [iPad](https://en.wikipedia.org/wiki/IPad) article, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

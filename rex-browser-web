@@ -1,17 +1,22 @@
 #!/usr/bin/env node
 // The browser as a web page, opened on the device through Rex.
-import { execFile } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
+import { tellServer } from './lib/agents.mjs'
 import { toUrl } from './lib/bar.mjs'
+import { openOn } from './lib/device.mjs'
 import { runWeb } from './lib/web.mjs'
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { profile: { type: 'string' }, client: { type: 'string' } } })
+const { values, positionals } = parseArgs({
+  allowPositionals: true, options: { profile: { type: 'string' }, client: { type: 'string' }, devtools: { type: 'boolean' }, background: { type: 'boolean' } },
+})
 const url = toUrl(positionals[0] ?? 'about:blank')
 if (!url) { console.error('Not a web address.'); process.exit(2) }
-const link = await runWeb({ url, profile: values.profile ?? join(homedir(), 'Library/Application Support/rex-browser/profile') })
-console.log(`${link}\n\nTap the link, or open it from Rex. It only works for this run. Ctrl+C stops it and closes Chrome.`)
-if (values.client) {
-  execFile('rex', ['-C', values.client, 'do', 'client.url.open', `url=${link}`], error => { if (error) console.error('Rex could not open it there.') })
-}
+const profile = values.profile ?? join(homedir(), 'Library/Application Support/rex-browser/profile')
+// One that an agent started may be running: then this only shows it.
+const running = await tellServer(profile, { command: 'show', words: positionals.slice(0, 1), options: { on: values.client } }).catch(() => {})
+if (running) { console.log(running.ok ?? running.error); process.exit(running.ok ? 0 : 1) }
+const link = await runWeb({ url, profile, port: values.devtools, background: values.background })
+if (!values.background) console.log(`${link}\n\nTap the link, or open it from Rex. It only works for this run. Ctrl+C stops it and closes Chrome.`)
+if (values.client) openOn(link, values.client).catch(error => console.error(error.message))

@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>rex-browser</title>
+<link rel="icon" href="LOGO">
 <style>
   :root {
     color-scheme: light dark;
@@ -32,6 +33,11 @@
   #site.unsafe { color: light-dark(#c5221f, #ff8a80) } #go { user-select: text; -webkit-user-select: text; font-size: 16px }
   @media not all and (pointer: coarse) { #keyboard { display: none } }
 
+  #strap { display: none; align-items: center; gap: 4px; padding: 0 8px 5px 18px; background: var(--bar); border-bottom: 1px solid var(--line) }
+  #strap.down { display: flex } nav:has(+ #strap.down) { border-bottom-color: transparent }
+  #whose { color: var(--blue); margin-right: 6px }
+  #strap button { min-height: 28px; padding: 0 12px; font-size: 13px } #strap .other { background: none; color: var(--soft) }
+  #strap p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--soft) } #wish { color: var(--ink) }
   .main, .other { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 16px; border-radius: 6px; white-space: nowrap } .main { background: var(--blue); color: #fff; font-weight: 600 } .other { background: var(--over) }
   .main svg, .other svg { width: 16px; height: 16px; stroke-width: 2 }
   .main:active { filter: brightness(.88) }
@@ -39,12 +45,20 @@
   main { flex: 1; position: relative; min-height: 0; overflow: hidden }
   canvas { position: absolute; inset: 0 auto auto 0; touch-action: none }
   #keys { position: absolute; width: 1px; height: 24px; opacity: 0; border: 0; padding: 0; font-size: 16px; resize: none; pointer-events: none }
+  /* An agent has this tab. The colours are Rex's. */
+  main::after { content: ''; position: absolute; inset: 0; border: 3px solid; border-image: linear-gradient(to top right, #71baff, #aa8bff 22%, #ce6efd 42%, #f16596 60%, #ff7943 78%, #ffc300) 1; opacity: 0; transition: opacity .25s; pointer-events: none }
+  .driven main::after { opacity: 1 }
   .touch { position: absolute; width: 28px; height: 28px; margin: -14px; border-radius: 50%; pointer-events: none; background: #8888; animation: touch .3s ease-out forwards }
   @keyframes touch { to { opacity: 0 } }
+  #hand { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: transform .3s ease-out, opacity .3s }
+  #hand svg { width: 22px; height: 22px; fill: #111; stroke: #fff }
+  #hand div { position: absolute; left: 18px; top: 18px; display: flex; align-items: center; gap: 5px; max-width: 260px; padding: 3px 8px 3px 4px; border-radius: 4px; font-size: 12px; color: #fff; background: #1d1d1f }
+  #hand div span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } #hand .rex { width: 16px; height: 16px }
   #pull { position: absolute; top: 0; left: 50%; translate: -50% 0; display: none; width: 56px; height: 24px; border-radius: 0 0 6px 6px; background: var(--bar); border: 1px solid var(--line); border-top: 0; place-items: center }
   .bare #pull { display: grid }
 
-  #count { display: grid; place-items: center; box-sizing: border-box; min-width: 20px; height: 20px; padding: 0 3px; border: 1.6px solid; border-radius: 5px; font-size: 12px; font-weight: 600 }
+  #tabs { position: relative } #count { display: grid; place-items: center; box-sizing: border-box; min-width: 20px; height: 20px; padding: 0 3px; border: 1.6px solid; border-radius: 5px; font-size: 12px; font-weight: 600 }
+  #tabs.asking::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 2px var(--bar) }
   #overview { position: fixed; inset: 0; box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 16px 20px; border: 0; overflow: auto; color: var(--ink); background: var(--strip) }
   #overview header { display: flex; align-items: center; gap: 8px; margin-bottom: 16px } #overview h2 { flex: 1; margin: 0; font-size: 17px; font-weight: 600 }
   #list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px }
@@ -54,6 +68,8 @@
   .open i { display: grid; place-items: center; aspect-ratio: 16 / 10; background: var(--field) top / 100% auto no-repeat; border-bottom: 1px solid var(--line); color: var(--soft) } .open i > * { width: 36px; height: 36px }
   .open p { display: grid; grid-template-columns: 18px 1fr; align-items: center; column-gap: 9px; margin: 0; padding: 9px 12px } .open p > :first-child { grid-row: 1 / 3; width: 18px; height: 18px }
   .open img { filter: drop-shadow(0 0 .5px #0009) } .open b, .open small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .open b { font-weight: 600 } .open small { font-size: 12px; color: var(--soft) }
+  .by { position: absolute; left: 8px; top: 8px; display: flex; align-items: center; gap: 6px; box-sizing: border-box; max-width: calc(100% - 58px); height: 28px; padding: 0 9px 0 5px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--ink); background: var(--bar); border: 1px solid var(--line); pointer-events: none }
+  .by span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .rex { flex: none; width: 18px; height: 18px } .asking .by { color: #fff; background: var(--blue); border-color: transparent }
   .close { position: absolute; right: 8px; top: 8px; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 6px; background: var(--bar); border: 1px solid var(--line) } .close svg { width: 14px; height: 14px; stroke-width: 2 }
 
   .menu, dialog { border: 1px solid var(--line); color: var(--ink); background: var(--bar); box-shadow: 0 6px 24px #0003; border-radius: 8px }
@@ -69,16 +85,19 @@
   dialog p { margin: 0 0 8px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; max-height: 40vh; overflow: auto } dialog small { display: block; font-size: 12px; color: var(--soft); max-height: 5.6em; overflow: auto; line-height: 1.4; overflow-wrap: anywhere }
   dialog input { box-sizing: border-box; width: 100%; height: 36px; margin: 4px 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 16px; background: var(--field) }
   dialog div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px }
-  @media (pointer: coarse) { .close { width: 36px; height: 36px } .key { min-width: 44px; height: 42px } #address { height: 40px } .main, .other { min-height: 42px } .menu > button { min-height: 44px } }
+  @media (pointer: coarse) { #strap button { min-height: 38px; padding: 0 16px } .close { width: 36px; height: 36px } .key { min-width: 44px; height: 42px } #address { height: 40px } .main, .other { min-height: 42px } .menu > button { min-height: 44px } }
 </style>
 <svg hidden>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-reload" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4v5h-5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3M7 11h10a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 17 20H7a1.5 1.5 0 0 1-1.5-1.5v-6A1.5 1.5 0 0 1 7 11z"/></symbol>
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.5L21 19.5H3zM12 10.5v4M12 17h.01"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.5 12h17M12 3.5c-5 5-5 12 0 17M12 3.5c5 5 5 12 0 17"/></symbol>
+  <symbol id="i-return" viewBox="0 0 24 24"><path d="M9 6l-4.5 4.5L9 15M4.5 10.5H15a4.5 4.5 0 0 1 0 9h-3"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12.5V6.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v6V6.5a1.5 1.5 0 0 1 3 0V14c0 3.5-2 6-5.5 6-2.5 0-3.9-1-5.1-3l-2.2-3.6a1.4 1.4 0 0 1 2.3-1.6z"/></symbol>
   <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M10 6.5a2 2 0 1 1 4 0V8h3.5A1.5 1.5 0 0 1 19 9.5V12h-1.5a2 2 0 1 0 0 4H19v2.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-9A1.5 1.5 0 0 1 6.5 8H10z"/></symbol>
   <symbol id="i-hide" viewBox="0 0 24 24"><path d="M4 5h16M12 20V10M8 13.5l4-4 4 4"/></symbol>
   <symbol id="i-picture" viewBox="0 0 24 24"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 5 5zM4 16.5l4.5-4.5 3.5 3.5 2.5-2.5 5.5 5M15.5 9h.01"/></symbol>
@@ -95,7 +114,9 @@
   <button class="key" id="tabs" aria-label="Tabs"><span id="count">1</span></button>
   <button class="key" id="more" aria-label="More"><svg viewBox="0 0 24 24"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3"/></svg></button>
 </nav>
+<section id="strap" aria-live="polite"><span id="whose"></span><p><span id="who"></span> <span id="wish"></span></p><button class="other" id="refuse"><svg><use href="#i-cross"/></svg>Can't do it</button><button class="main" id="done"><span id="mark"></span><span id="finish"></span></button></section>
 <main><canvas></canvas><textarea id="keys" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type here"></textarea>
+  <div id="hand"><svg viewBox="0 0 24 24"><path d="M4 3l15.5 7.2-6.7 2.2-2.6 6.8z"/></svg><div></div></div>
   <button id="pull" aria-label="Show the toolbar"><svg><use href="#i-down"/></svg></button></main>
 <div id="menu" class="menu" popover>
   <button id="find"><svg><use href="#i-puzzle"/></svg>Add an extension</button>
@@ -125,12 +146,13 @@ $('picture').onchange = () => { document.cookie = `picture=${$('picture').value}
 let sizing
 new ResizeObserver(() => { clearTimeout(sizing); sizing = setTimeout(size, 120) }).observe(main)
 visualViewport?.addEventListener('resize', () => { document.body.style.height = visualViewport.height + 'px'; scrollTo(0, 0) })
+const awake = () => send({ type: 'awake', yes: !document.hidden })
 let next, painting = false, tries = 0
 // An iPad cuts the connection whenever it sleeps, so it is made again as soon as somebody looks.
 function connect() {
   const mine = socket = new WebSocket(location.href.replace(/^http/, 'ws'))
   mine.binaryType = 'blob'
-  mine.onopen = () => { tries = 0; next = undefined; size() }
+  mine.onopen = () => { tries = 0; next = undefined; size(); awake() }
   mine.onmessage = ({ data }) => {
     if (typeof data === 'string') return state(JSON.parse(data))
     if (next) send({ type: 'painted' })
@@ -143,7 +165,7 @@ function connect() {
     if (!document.hidden) setTimeout(() => { if (mine === socket) connect() }, Math.min(8000, 400 * 2 ** tries))
   }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && socket.readyState > 1) connect() })
+document.addEventListener('visibilitychange', () => { if (!document.hidden && socket.readyState > 1) connect(); awake() })
 connect()
 async function paint() {
   painting = true
@@ -247,27 +269,58 @@ const showExtensions = list => $('extensions').replaceChildren(...list.map(({ id
   button.onclick = () => { if (opened === 'soon') menu(); else if (!opened) { touched(); send({ type: 'extension', id }) } }
   return button
 }))
+const rex = () => Object.assign(new Image(), { src: 'LOGO', alt: '', className: 'rex' })
+$('whose').replaceChildren(rex())
 const showTabs = list => {
   const make = (tag, className, ...inside) => { const element = document.createElement(tag); element.className = className; element.append(...inside); return element }
   const siteIcon = picture => { if (picture) return Object.assign(new Image(), { src: picture, alt: '' }); const holder = make('span', ''); holder.innerHTML = icon('globe'); return holder.firstChild }
-  $('list').replaceChildren(...list.map(({ id, title, site, icon: small, shown, picture }) => {
+  $('list').replaceChildren(...list.map(({ id, title, site, icon: small, agent, asking, shown, picture }) => {
     const name = title && title !== 'about:blank' ? title : site === 'about:blank' ? 'New tab' : site
     const view = make('i', '', ...picture ? [] : [siteIcon(small)]), close = make('button', 'close')
     if (picture) view.style.backgroundImage = `url(data:image/jpeg;base64,${picture})`
     const open = make('button', 'open', view, make('p', '', siteIcon(small), make('b', '', name), make('small', '', site === 'about:blank' ? 'Empty' : site)))
-    const card = make('div', `tab ${shown ? 'shown' : ''}`, open, close)
+    const card = make('div', `tab ${shown ? 'shown' : ''} ${asking ? 'asking' : ''}`, open, close)
     open.onclick = () => { $('overview').hidePopover(); send({ type: 'tab', id }) }
     close.ariaLabel = `Close ${name}`
     close.innerHTML = icon('cross')
     close.onclick = () => { card.remove(); send({ type: 'close', id }) }
+    if (agent) card.append(make('div', 'by', rex(), make('span', '', asking ? `${agent} is waiting` : agent)))
     return card
   }))
   if (!$('overview').matches(':popover-open')) $('overview').showPopover()
 }
+let resting
+const showHand = ({ x, y, doing }) => {
+  const words = document.createElement('span')
+  words.textContent = doing
+  $('hand').lastChild.replaceChildren(rex(), words)
+  $('hand').style.opacity = 1
+  $('hand').style.transform = `translate(${x}px, ${y}px)`
+  setTimeout(() => ripple({ x, y }), 280)
+  clearTimeout(resting)
+  resting = setTimeout(() => { $('hand').style.opacity = 0 }, 3000)
+}
+let held = false
+const strap = agent => {
+  $('strap').classList.toggle('down', !!agent)
+  document.body.classList.toggle('driven', !!agent && !agent.held)
+  held = !!agent?.held
+  if (!agent) return
+  $('who').textContent = agent.message ? `${agent.name} asks:` : held ? `You have ${agent.name}'s tab. It waits until you give it back.` : `${agent.name} is controlling this tab`
+  $('wish').textContent = agent.message ?? ''
+  $('refuse').hidden = !agent.message
+  $('mark').innerHTML = icon(agent.message ? 'check' : held ? 'return' : 'hand')
+  $('finish').textContent = agent.message ? 'Done' : held ? 'Give it back' : 'Take over'
+  $('done').className = held ? 'main' : 'other'
+}
+$('done').onclick = () => { keys.blur(); send(held ? { type: 'done', yes: true } : { type: 'take' }) }
+$('refuse').onclick = () => { keys.blur(); send({ type: 'done', yes: false }) }
+
 async function state(message) {
   if (message.list) showTabs(message.list)
   if (message.extensions) showExtensions(message.extensions)
   if (message.fields) fields = message.fields
+  if (message.hand) showHand(message.hand)
   if (message.site !== undefined) {
     $('safe').innerHTML = icon(message.secure ? message.site === 'about:blank' ? 'globe' : 'lock' : 'warn')
     $('host').textContent = (message.secure ? '' : 'Not secure: ') + (message.site === 'about:blank' ? 'Enter an address' : message.site)
@@ -275,6 +328,9 @@ async function state(message) {
     address = message.url === 'about:blank' ? '' : message.url
     $('reload').disabled = message.loading
     $('count').textContent = message.tabs
+    $('tabs').classList.toggle('asking', message.asking > (message.agent?.message ? 1 : 0))
+    document.title = message.agent?.message ? `(!) ${message.agent.message}` : 'rex-browser'
+    strap(message.agent)
     storeButton(message.store)
     // Titles and icons can come in while the tabs are open.
     if ($('overview').matches(':popover-open')) send({ type: 'tabs' })
