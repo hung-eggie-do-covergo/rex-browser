@@ -1,7 +1,7 @@
 {
   "name": "rex-browser",
   "version": "0.1.0",
-  "description": "Sign in on your iPad to a Chrome that runs on your Mac, so your coding agent can carry on",
+  "description": "Local-first, open source Claude-in-Chrome remote browsing for every Rex session",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",

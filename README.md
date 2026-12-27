@@ -1,6 +1,10 @@
+![rex-browser: local-first, open source Claude-in-Chrome remote browsing for every Rex session](docs/banner.png)
+
 # rex-browser
 
-**Your coding agent is stuck at a login. Sign in from your iPad, and it carries on in the same Chrome.**
+**Local-first, open source Claude-in-Chrome remote browsing for every Rex session.**
+
+When your coding agent gets stuck at a login, you sign in from your iPad, and it carries on.
 
 rex-browser runs Chrome on your Mac. Your agent uses it from the command line, and you can see and use it on your iPad, inside the [Rex](https://www.superlogical.com/rex) app. You
 tap, scroll and type there, and it happens in the Chrome on the Mac. The login stays on the Mac, where your agent needs it.
@@ -9,7 +13,7 @@ tap, scroll and type there, and it happens in the Chrome on the Mac. The login s
 
 *A real iPad, in real time, filmed at about 9 pictures a second, before the bar was redesigned. The taps are scripted and the sign-in page is a test page.*
 
-It is a prototype: one person has used it, on one Mac and one iPad.
+It is a prototype: one person has used it, on one Mac and one iPad. It isn't made by the people behind Rex, and the dinosaur in the logo is based on theirs.
 
 ## Set up
 
