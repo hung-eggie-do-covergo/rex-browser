@@ -41,6 +41,20 @@ rex-browser-do ask "Sign in to GitHub"    # opens on your device, and waits unti
 
 The browser starts by itself, and closes after two hours without use. `rex-browser-do --help` lists every command.
 
+### Pictures and recordings
+
+```sh
+rex-browser-do shot                       # small by default, about 530 tokens
+rex-browser-do shot 7                     # only thing number 7, often under 100
+rex-browser-do record start
+rex-browser-do record stop --to demo.mp4  # a video for you, and one cheap picture of the steps for the agent
+```
+
+Each prints what it costs the agent to look at. The agent doesn't have to open the video: it gets the steps as text and up to six
+moments in one picture. A place in a small shot still works with `click X Y`. Recording needs [ffmpeg](https://ffmpeg.org)
+(`brew install ffmpeg`), stops after 5 minutes, and pauses while you have the tab. What an agent typed isn't in the text, but it
+can be seen in the pictures, except passwords.
+
 ### When it needs you
 
 - **Each agent has tabs of its own**, and can't use another's.
@@ -60,8 +74,9 @@ The browser starts by itself, and closes after two hours without use. `rex-brows
 - **Tap, drag and flick** as on any page. Tapping a text field brings up the keyboard.
 - **Tap the site's name** to go somewhere else.
 - **The number** is how many tabs there are. Tap it to see them, and which agent has which.
-- **The ⋮ menu** hides the toolbar, adds an extension, and sets the picture while the page moves: Automatic is as sharp as
-  your connection allows, Sharp never gets lighter, and Smooth starts light for the highest frame rate.
+- **The ⋮ menu** saves a screenshot or a recording to your device, hides the toolbar, adds an extension, and sets the picture
+  while the page moves: Automatic is as sharp as your connection allows, Sharp never gets lighter, and Smooth starts light for
+  the highest frame rate.
 
 Ctrl+C on the Mac stops it and closes Chrome. Logins that a site keeps are still there next time.
 
@@ -109,13 +124,14 @@ are skipped rather than piling up. There are no dependencies.
   program: anything running as you on the Mac can get around it.
 - **Chrome's DevTools port is off.** `--devtools` turns it on, for Playwright and the like, and then any program on the Mac can
   control everything in that Chrome, including an unlocked password manager. The terminal version always has it on.
-- **It doesn't log or save** what you type or the pictures, and Chrome's own password saving is off.
+- **It doesn't log or save** what you type or the pictures, except screenshots and recordings that you or an agent make. Those
+  are deleted when it closes, unless they were saved somewhere, and Chrome's own password saving is off.
 
 ## What doesn't work
 
 - Sites with strict bot checks, such as claude.ai, may not let you in. They can tell that a program controls this Chrome.
 - Dropdown menus (`<select>`) don't show their list on your device. Agents can choose from them.
-- Agents don't see frames from another site.
+- Agents only see frames from another site as a picture.
 - Passkeys from iCloud, the Mac, a security key or a phone's QR code. Only an extension's can work, such as Bitwarden's.
 - Downloads, file uploads and HTTP password prompts.
 - `--client` can fail for about a minute after Rex restarts on the iPad, while the old connection is still listed.

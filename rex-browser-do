@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process'
 import { homedir } from 'node:os'
-import { basename, join } from 'node:path'
+import { basename, join, resolve as absolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { tellServer } from './lib/agents.mjs'
@@ -12,10 +12,16 @@ const usage = `Usage: rex-browser-do COMMAND
   open URL [--new]            open a page in your tab, or in one more tab
   look [TEXT]                 what the page says, with a [number] for each thing to use; or only lines with TEXT
   click NUMBER [--accept]     click it; --accept says yes if the page asks "are you sure?"
+  click X Y                   click a place in the last shot
   type NUMBER TEXT [--enter]  replace what is in a field, or choose in a list
   type TEXT                   type where the cursor is
   key NAME                    Enter, Tab, Escape, ArrowDown, Shift+Tab ...
   scroll [up|down] [PIXELS]
+  shot [NUMBER]               save a small picture, or one of just that thing, and print its path and cost
+       [--large] [--page]     with more detail, or the whole page. --to FILE says where
+  record start                film your tab
+  record stop [--to FILE]     a video for people, and one cheap picture of the steps for you [--frames N]
+  record at SECONDS           one moment of it, larger
   wait TEXT [--seconds N]     until TEXT is on the page or in its address
   js CODE                     run it in the page and print the result
   back, reload, tabs, tab NUMBER, close
@@ -33,7 +39,7 @@ let args
 try {
   args = parseArgs({
     allowPositionals: true, options: {
-      new: { type: 'boolean' }, accept: { type: 'boolean' }, enter: { type: 'boolean' }, help: { type: 'boolean' },
+      new: { type: 'boolean' }, large: { type: 'boolean' }, page: { type: 'boolean' }, to: { type: 'string' }, frames: { type: 'string' }, accept: { type: 'boolean' }, enter: { type: 'boolean' }, help: { type: 'boolean' },
       seconds: { type: 'string' }, on: { type: 'string' }, as: { type: 'string' }, profile: { type: 'string' },
     },
   })
@@ -41,6 +47,7 @@ try {
 const { values: { as, profile = join(homedir(), 'Library/Application Support/rex-browser/profile'), help, ...options }, positionals: [command, ...words] } = args
 if (help || !command) { console.error(usage); process.exit(help ? 0 : 2) }
 
+if (options.to) options.to = absolute(options.to)
 const place = process.env.REX_BLOCK ?? process.env.CLAUDE_CODE_SESSION_ID ?? process.cwd()
 const message = { key: as ? `${place} ${as}` : place, name: as ?? basename(process.cwd()), command, words, options }
 const missing = error => ['ENOENT', 'ECONNREFUSED'].includes(error.code)

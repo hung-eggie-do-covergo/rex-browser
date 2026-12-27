@@ -17,6 +17,17 @@ rex-browser-do close             # when you are finished
 
 Run `rex-browser-do --help` for the rest. Numbers come from your last `look`, so look again after the page changes. On a long page, use `look TEXT`.
 
+## Pictures, cheapest first
+
+1. `look`: text. Enough for most things, so start here.
+2. `shot 7`: a picture of only thing number 7. Often under 100 tokens.
+3. `shot`: what is on the screen, small, about 530 tokens. A place in it works with `click X Y`. Don't read it again if it says nothing changed.
+4. `shot --large` or `--page`: only when the small one can't be read, or for a person.
+
+To show or check several steps, `record start`, do them, then `record stop`. You get the steps as text, one picture of up to 6 moments
+(`--frames N`), and a video. Read the picture, not the video: that is for people. `record at 3.5` shows one moment larger.
+Add `--to FILE` to keep a shot or video, since the others are deleted when the browser closes.
+
 Give each subagent a name with `--as NAME`, or it shares your tabs.
 
 ## Have a person do it

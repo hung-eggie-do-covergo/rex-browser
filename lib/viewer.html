@@ -72,6 +72,7 @@
   .by span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .rex { flex: none; width: 18px; height: 18px } .asking .by { color: #fff; background: var(--blue); border-color: transparent }
   .close { position: absolute; right: 8px; top: 8px; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 6px; background: var(--bar); border: 1px solid var(--line) } .close svg { width: 14px; height: 14px; stroke-width: 2 }
 
+  #more { position: relative } #more.recording::after { content: ''; position: absolute; top: 6px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: #ff3b30 }
   .menu, dialog { border: 1px solid var(--line); color: var(--ink); background: var(--bar); box-shadow: 0 6px 24px #0003; border-radius: 8px }
   .menu { position: fixed; inset: auto; margin: 0; padding: 5px; min-width: 220px }
   .menu svg { width: 18px; height: 18px; color: var(--soft) }
@@ -98,6 +99,8 @@
   <symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.5 12h17M12 3.5c-5 5-5 12 0 17M12 3.5c5 5 5 12 0 17"/></symbol>
   <symbol id="i-return" viewBox="0 0 24 24"><path d="M9 6l-4.5 4.5L9 15M4.5 10.5H15a4.5 4.5 0 0 1 0 9h-3"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12.5V6.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v6V6.5a1.5 1.5 0 0 1 3 0V14c0 3.5-2 6-5.5 6-2.5 0-3.9-1-5.1-3l-2.2-3.6a1.4 1.4 0 0 1 2.3-1.6z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4.5 8h3l1.5-2.5h6L16.5 8h3A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8zM12 9.8a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></symbol>
   <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M10 6.5a2 2 0 1 1 4 0V8h3.5A1.5 1.5 0 0 1 19 9.5V12h-1.5a2 2 0 1 0 0 4H19v2.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-9A1.5 1.5 0 0 1 6.5 8H10z"/></symbol>
   <symbol id="i-hide" viewBox="0 0 24 24"><path d="M4 5h16M12 20V10M8 13.5l4-4 4 4"/></symbol>
   <symbol id="i-picture" viewBox="0 0 24 24"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 5 5zM4 16.5l4.5-4.5 3.5 3.5 2.5-2.5 5.5 5M15.5 9h.01"/></symbol>
@@ -119,6 +122,8 @@
   <div id="hand"><svg viewBox="0 0 24 24"><path d="M4 3l15.5 7.2-6.7 2.2-2.6 6.8z"/></svg><div></div></div>
   <button id="pull" aria-label="Show the toolbar"><svg><use href="#i-down"/></svg></button></main>
 <div id="menu" class="menu" popover>
+  <button id="snap"><svg><use href="#i-camera"/></svg>Save a screenshot</button>
+  <button id="film"><svg><use href="#i-film"/></svg><span></span></button>
   <button id="find"><svg><use href="#i-puzzle"/></svg>Add an extension</button>
   <button id="tuck"><svg><use href="#i-hide"/></svg>Hide the toolbar</button>
   <label><svg><use href="#i-picture"/></svg>Picture while moving <select id="picture"><option value="auto">Automatic</option><option value="sharp">Sharp</option><option value="smooth">Smooth</option></select></label>
@@ -306,7 +311,7 @@ const strap = agent => {
   document.body.classList.toggle('driven', !!agent && !agent.held)
   held = !!agent?.held
   if (!agent) return
-  $('who').textContent = agent.message ? `${agent.name} asks:` : held ? `You have ${agent.name}'s tab. It waits until you give it back.` : `${agent.name} is controlling this tab`
+  $('who').textContent = agent.message ? `${agent.name} asks:` : held ? `You have ${agent.name}'s tab. It waits until you give it back.` : `${agent.name} is ${agent.recording ? 'recording' : 'controlling'} this tab`
   $('wish').textContent = agent.message ?? ''
   $('refuse').hidden = !agent.message
   $('mark').innerHTML = icon(agent.message ? 'check' : held ? 'return' : 'hand')
@@ -320,6 +325,8 @@ async function state(message) {
   if (message.list) showTabs(message.list)
   if (message.extensions) showExtensions(message.extensions)
   if (message.fields) fields = message.fields
+  if (message.sorry) question({ symbol: 'warn', title: "Couldn't record", text: message.sorry, no: '' })
+  if (message.save) Object.assign(document.createElement('a'), { href: `${location.pathname}/saved`, download: message.save }).click()
   if (message.hand) showHand(message.hand)
   if (message.site !== undefined) {
     $('safe').innerHTML = icon(message.secure ? message.site === 'about:blank' ? 'globe' : 'lock' : 'warn')
@@ -330,7 +337,9 @@ async function state(message) {
     $('count').textContent = message.tabs
     $('tabs').classList.toggle('asking', message.asking > (message.agent?.message ? 1 : 0))
     document.title = message.agent?.message ? `(!) ${message.agent.message}` : 'rex-browser'
-    strap(message.agent)
+    strap(message.agent && { ...message.agent, recording: message.recording === true })
+    $('more').classList.toggle('recording', !!message.recording)
+    $('film').lastChild.textContent = message.recording === 'mine' ? 'Stop recording' : 'Record this tab'
     storeButton(message.store)
     // Titles and icons can come in while the tabs are open.
     if ($('overview').matches(':popover-open')) send({ type: 'tabs' })
@@ -357,6 +366,8 @@ $('tabs').onclick = () => { $('list').replaceChildren(); send({ type: 'tabs' }) 
 $('fresh').onclick = () => { $('overview').hidePopover(); send({ type: 'fresh' }) }
 $('shut').onclick = () => $('overview').hidePopover()
 $('more').onclick = () => drop($('menu'), $('more'))
+$('snap').onclick = () => { $('menu').hidePopover(); send({ type: 'picture' }) }
+$('film').onclick = () => { $('menu').hidePopover(); send({ type: 'film' }) }
 $('tuck').onclick = () => { $('menu').hidePopover(); document.body.classList.add('bare') }
 $('pull').onclick = () => document.body.classList.remove('bare')
 // Shown at once, before the picture can answer.
