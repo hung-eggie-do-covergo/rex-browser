@@ -1,0 +1,35 @@
+name: build
+on: push
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest # Apple silicon: Node can't build one file for Intel Macs yet
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm test
+      - run: npm run build
+      - run: dist/rex-browser-do check https://example.com "Example Domain" # starts Chrome from the built file
+      - run: tar -czf rex-browser-macos-arm64.tar.gz -C dist .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rex-browser-macos-arm64
+          path: rex-browser-macos-arm64.tar.gz
+          archive: false
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: rex-browser-macos-arm64.tar.gz
+      - run: gh release create "$GITHUB_REF_NAME" rex-browser-macos-arm64.tar.gz --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

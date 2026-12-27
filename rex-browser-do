@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, join, resolve as absolute } from 'node:path'
+import { isSea } from 'node:sea'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { tellServer } from './lib/agents.mjs'
@@ -75,7 +76,9 @@ const start = first => run(first).catch(async error => {
   if (!missing(error)) throw error
   if (!['open', 'show'].includes(first.command)) throw new Error('rex-browser is not open. Start with: open URL')
   if (openIn(profile)) throw new Error('The terminal version has this profile open. Quit it first.')
-  spawn(process.execPath, [fileURLToPath(new URL('rex-browser-web', import.meta.url)), '--background', '--profile', profile], { detached: true, stdio: 'ignore' }).unref()
+  // The built file holds all three commands, and picks one by the name it is started with.
+  const file = isSea() ? [] : [fileURLToPath(new URL('rex-browser-web', import.meta.url))]
+  spawn(process.execPath, [...file, '--background', '--profile', profile], { argv0: 'rex-browser-web', detached: true, stdio: 'ignore' }).unref()
   for (let left = 60; ; left--) {
     await new Promise(resolve => setTimeout(resolve, 250))
     try { return await run(first) } catch (error) { if (!missing(error) || !left) throw missing(error) ? new Error("rex-browser didn't start") : error }
