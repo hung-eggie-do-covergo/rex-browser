@@ -88,7 +88,9 @@ tldp prove NAME live 'rex-browser-do check https://example.com/pricing "New plan
 - **Each agent has tabs of its own**, and can't use another's.
 - **When an agent asks**, a bar at the top says what it needs. Tap **Done**, or **Can't do it**. If several ask, they take turns.
 - **You can tell when an agent has a tab**: a row at the top says so, and the page has a frame in Rex's colours.
-- **Touch an agent's tab, or tap Take over, and it's yours.** The agent waits until you give it back. Scrolling is only looking.
+- **You can use an agent's tab while it works.** Nothing you do there stops it.
+- **Pause** makes it wait until you tap **Resume**. Do that before you type a password it didn't ask you for, as you share one
+  keyboard focus.
 - **It opens on the device you used last**, or the one that connected to Rex last. `--on iPad` picks one.
 
 ## You use it
