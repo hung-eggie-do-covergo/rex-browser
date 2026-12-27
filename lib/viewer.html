@@ -413,14 +413,16 @@ $('done').onclick = () => { keys.blur(); send(held ? { type: 'done', yes: true }
 $('refuse').onclick = () => { keys.blur(); send({ type: 'done', yes: false }) }
 
 // The agent's terminal under the page. Typing there goes to the agent, and doesn't take its tab.
-let asking, pointing = false
+let asking, pointing = false, picked = false, hovering, hoverNext, corner
 const point = yes => {
   pointing = yes
+  picked = false
+  hovering = hoverNext = corner = undefined
   document.body.classList.toggle('pointing', yes)
   $('point').classList.toggle('on', yes)
   $('aim').hidden = true
   $('point').lastChild.textContent = ''
-  $('words').placeholder = yes ? 'Tap something on the page' : `Message ${$('who').dataset.name}`
+  $('words').placeholder = yes ? 'Tap something, or drag a box' : `Message ${$('who').dataset.name}`
 }
 const talk = yes => {
   clearInterval(asking)
@@ -491,12 +493,39 @@ const showScreen = html => {
   }))
   if (low) screen.scrollTop = screen.scrollHeight
 }
-const showAim = ({ x, y, width, height, text }) => {
+const outline = ({ x, y, width, height }) => {
   Object.assign($('aim').style, { left: `${x - 3}px`, top: `${y - 3}px`, width: `${width + 2}px`, height: `${height + 2}px` })
   $('aim').hidden = false
+}
+// One question at a time, always about the newest place, so it keeps up with the mouse.
+const hover = at => {
+  if (!pointing || picked) return
+  if (hovering) { hoverNext = at; return }
+  hovering = at
+  send({ type: 'hover', ...at })
+}
+const showHover = box => {
+  const next = hoverNext
+  hovering = hoverNext = undefined
+  if (!pointing || picked) return
+  if (box && next !== null) outline(box); else $('aim').hidden = true
+  if (next) hover(next)
+}
+const showAim = ({ text, area, ...box }) => {
+  if (!pointing) return
+  picked = true
+  if (!area) outline(box)
   $('point').lastChild.textContent = text.replace(/^\[\d+\] /, '')
   $('words').placeholder = 'What about it?'
   $('words').focus({ preventScroll: true })
+}
+const boxOf = ([ax, ay], [bx, by]) => ({ x: Math.min(ax, bx), y: Math.min(ay, by), width: Math.abs(ax - bx), height: Math.abs(ay - by) })
+/** Cuts a box out of what is on the screen. */
+const cutOut = ({ x, y, width, height }) => {
+  const dots = canvas.width / canvas.clientWidth, scale = Math.min(dots, 800 / Math.max(width, height))
+  const sheet = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.floor(width * scale)), height: Math.max(1, Math.floor(height * scale)) })
+  sheet.getContext('2d').drawImage(canvas, x * dots, y * dots, width * dots, height * dots, 0, 0, sheet.width, sheet.height)
+  return { data: sheet.toDataURL('image/jpeg', .85).split(',')[1], width: sheet.width, height: sheet.height }
 }
 $('talk').onclick = () => talk($('panel').hidden)
 $('hush').onclick = () => talk(false)
@@ -504,12 +533,13 @@ $('goTo').onclick = () => send({ type: 'goTo' })
 $('point').onclick = () => point(!pointing)
 document.querySelector('form').onsubmit = event => {
   event.preventDefault()
-  if ($('words').value.trim()) send({ type: 'say', text: $('words').value, pointing: !$('aim').hidden })
+  if ($('words').value.trim()) send({ type: 'say', text: $('words').value, pointing: picked })
 }
 
 async function state(message) {
   if (message.terminal !== undefined) showScreen(message.terminal)
   if (message.pointed) showAim(message.pointed)
+  if (message.hovered !== undefined) showHover(message.hovered)
   if (message.said) { $('words').value = ''; point(false) }
   if (message.list) showTabs(message.list)
   if (message.extensions) showExtensions(message.extensions)
@@ -579,8 +609,12 @@ const ripple = ({ x, y }, style = 'plain') => {
 const place = event => { const box = canvas.getBoundingClientRect(); return { x: event.clientX - box.left, y: event.clientY - box.top } }
 let drag, rolling
 canvas.onpointerdown = event => {
-  if (pointing) return send({ type: 'point', ...place(event) })
   canvas.setPointerCapture(event.pointerId)
+  if (pointing) {
+    const { x, y } = place(event)
+    corner ??= { id: event.pointerId, at: [x, y] }
+    return
+  }
   cancelAnimationFrame(rolling)
   if (drag) return
   const at = place(event)
@@ -589,6 +623,18 @@ canvas.onpointerdown = event => {
   if (!drag.touch) { touched(); ripple(at, matchMedia('(pointer: coarse)').matches ? chosen.mine : 'plain'); send({ type: 'press', ...at }) }
 }
 canvas.onpointermove = event => {
+  if (pointing) {
+    const { x, y } = place(event)
+    if (!corner) { if (event.pointerType === 'mouse') hover({ x, y }); return }
+    if (corner.id !== event.pointerId) return
+    const box = boxOf(corner.at, [Math.max(0, Math.min(canvas.clientWidth, x)), Math.max(0, Math.min(canvas.clientHeight, y))])
+    if (!corner.box && Math.hypot(box.width, box.height) < 8) return
+    corner.box = box
+    picked = true
+    $('point').lastChild.textContent = ''
+    outline(box)
+    return
+  }
   if (drag?.id !== event.pointerId) return
   const at = place(event)
   if (!drag.touch) return send({ type: 'drag', ...at })
@@ -601,6 +647,12 @@ canvas.onpointermove = event => {
   send({ type: 'scroll', ...drag.start, dx, dy })
 }
 canvas.onpointerup = event => {
+  if (corner?.id === event.pointerId) {
+    const { at: [x, y], box } = corner
+    corner = undefined
+    if (box?.width && box.height) send({ type: 'area', box, picture: cutOut(box) }); else send({ type: 'point', x, y })
+    return
+  }
   if (drag?.id !== event.pointerId) return
   const { touch, moved, start, speed, time } = drag, at = place(event)
   drag = undefined
@@ -617,8 +669,11 @@ canvas.onpointerup = event => {
   }
   rolling = requestAnimationFrame(roll)
 }
-canvas.onpointercancel = () => { drag = undefined }
-canvas.addEventListener('wheel', event => { event.preventDefault(); touched(); send({ type: 'scroll', ...place(event), dx: event.deltaX, dy: event.deltaY }) }, { passive: false })
+// null is for the answer that is still on its way.
+const unhover = () => { if (pointing && !picked) { $('aim').hidden = true; if (hovering) hoverNext = null } }
+canvas.onpointerleave = unhover
+canvas.onpointercancel = () => { drag = undefined; if (corner) point(true) }
+canvas.addEventListener('wheel', event => { event.preventDefault(); unhover(); touched(); send({ type: 'scroll', ...place(event), dx: event.deltaX, dy: event.deltaY }) }, { passive: false })
 
 // The click that follows a tap would take the focus, and the keyboard, away again.
 for (const type of ['mousedown', 'touchend']) canvas.addEventListener(type, event => event.preventDefault(), { passive: false })

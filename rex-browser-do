@@ -25,7 +25,7 @@ const usage = `Usage: rex-browser-do COMMAND
   record stop [--to FILE]     a video for people, and one cheap picture of the steps for you [--frames N]
   record at SECONDS           one moment of it, larger
   wait TEXT [--seconds N]     until TEXT is on the page or in its address
-  pointed                     what your user points at on the page
+  pointed                     what your user points at on the page, a thing or an area
   js CODE                     run it in the page and print the result
   back, reload, tabs, tab NUMBER, close
 

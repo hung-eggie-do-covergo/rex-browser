@@ -1,3 +1,5 @@
+import { EventEmitter } from 'node:events'
+import { accept } from '../lib/socket.mjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { crc32, deflateSync } from 'node:zlib'
@@ -143,4 +145,14 @@ test('screen: a base and its patch always add up to the page', async () => {
     assert.deepEqual(visible(), raw)
     assert.ok(shown.size <= 2)
   }
+})
+
+test('a long message from the page arrives whole, also in pieces', async () => {
+  const socket = Object.assign(new EventEmitter(), { write() {}, setNoDelay() {}, destroy() { assert.fail('dropped') } }), text = 'picture '.repeat(20_000)
+  const got = new Promise(resolve => accept({ headers: { 'sec-websocket-key': 'x' } }, socket, resolve, () => {}))
+  const head = Buffer.alloc(14)
+  head[0] = 129; head[1] = 255; head.writeBigUInt64BE(BigInt(text.length), 2)
+  const message = Buffer.concat([head, Buffer.from(text)])
+  for (const part of [message.subarray(0, 9), message.subarray(9, 70_000), message.subarray(70_000)]) socket.emit('data', part)
+  assert.equal(await got, text)
 })

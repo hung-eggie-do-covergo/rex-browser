@@ -68,6 +68,7 @@ rex-browser knows which Rex terminal each agent runs in, so the page and the ter
   notification, a sound and a Dock badge, as you set it in Settings > Notifications. On an iPad it only marks the tab for now.
 - **Talk** shows the agent's live terminal under the page. What you type there goes to the agent, and it keeps its tab.
 - **Point** at something on the page and say what is wrong with it. The agent gets the exact button or field, with a number to use it by.
+  Or drag a box over an area: the agent gets a picture of just that, and what is inside it.
 - **Open in Rex** brings the agent's terminal to the front.
 
 ### With tldp
