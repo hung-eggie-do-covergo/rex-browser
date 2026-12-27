@@ -93,7 +93,8 @@ test('bar: shows the real host and keeps its end', () => {
   assert.match(text, /x\.evil\.com /)
   assert.doesNotMatch(text, /google/)
   assert.deepEqual(zones.map(zone => zone.action), ['back', 'reload', 'edit'])
-  assert.equal(renderBar({ cols: 80, url: 'about:blank', vault: true }).zones[2].action, 'vault')
+  const extensions = [{ name: 'Some Extension', url: 'chrome-extension://x/popup.html' }]
+  assert.equal(renderBar({ cols: 80, url: 'about:blank', extensions }).zones[2].action, extensions[0].url)
 })
 
 test('bar: page text cannot send terminal codes', () => {

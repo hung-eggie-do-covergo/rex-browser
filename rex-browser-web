@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// An experiment: the page in a web page instead of in the terminal, opened on the device through Rex.
+// The browser as a web page, opened on the device through Rex.
 import { execFile } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
