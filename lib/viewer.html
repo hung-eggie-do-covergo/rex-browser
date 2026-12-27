@@ -77,7 +77,7 @@
   #words { flex: 1; min-width: 0; height: 30px; padding: 0 6px; border: 0; outline: 0; background: none; font-size: 14px } #words::placeholder { color: #7c7c83 }
   #panel #point.on { color: #fff; background: #ffffff24 } #point span:empty { display: none } #point span { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px }
   #panel #post { color: #1a1a1c; background: #ececee; transition: opacity .15s } #words:placeholder-shown + #post { opacity: .25 }
-  @media (pointer: coarse) { #panel { right: 8px; bottom: 8px; width: calc(100% - 16px) } #panel button { min-width: 40px; height: 40px } #words { height: 40px; font-size: 16px } }
+  @media (pointer: coarse) { #panel button { min-width: 40px; height: 40px } #words { height: 40px; font-size: 16px } }
   #pull { position: absolute; top: 0; left: 50%; translate: -50% 0; display: none; width: 56px; height: 24px; border-radius: 0 0 6px 6px; background: var(--bar); border: 1px solid var(--line); border-top: 0; place-items: center }
   .bare #pull { display: grid }
 
@@ -180,12 +180,11 @@ const $ = id => document.getElementById(id), canvas = document.querySelector('ca
 const context = canvas.getContext('2d', { alpha: false }), keys = $('keys')
 let socket
 const send = message => socket?.readyState === 1 && socket.send(JSON.stringify(message))
-let fields = [], inputAt = 0, delays = [], painted = [], delay = '', rate = ''
+let room, fields = [], inputAt = 0, delays = [], painted = [], delay = '', rate = ''
 
 function size() {
   const width = main.clientWidth, height = main.clientHeight, scale = devicePixelRatio > 1 ? 2 : 1
-  canvas.width = width * scale; canvas.height = height * scale
-  canvas.style.width = width + 'px'; canvas.style.height = height + 'px'
+  room = { width, height, scale }
   send({ type: 'size', width, height, scale, picture: $('picture').value })
 }
 // A cookie, because the port changes every run and other storage is kept per port.
@@ -269,6 +268,12 @@ async function paint() {
     next = undefined
     const image = await createImageBitmap(blob).catch(() => {})
     if (image) {
+      // A new size clears the canvas, so the old picture stays until there is a new one.
+      const { width, height, scale } = room
+      if (canvas.width !== width * scale || canvas.height !== height * scale) {
+        canvas.width = width * scale; canvas.height = height * scale
+        canvas.style.width = width + 'px'; canvas.style.height = height + 'px'
+      }
       context.drawImage(image, 0, 0, canvas.width, canvas.height)
       image.close()
       count(blob.size)
@@ -470,11 +475,12 @@ const linesOf = html => {
 }
 const wordsOf = line => line.map(({ text }) => text).join('').trimEnd()
 const DRAWN = /[\u2500-\u257f]/
-/** Leaves out the agent's own input box, as ours is right below, and joins the lines that it broke to fit its window. */
+/** Leaves out the agent's own input box, as ours is right below, and empty space, and joins the lines that it broke to fit its window. */
 const tidy = lines => {
   const box = lines.findIndex((line, i) => i > lines.length - 16 && /^\s*\u2500{20}/.test(wordsOf(line)))
   if (box >= 0) lines = lines.slice(0, box)
   while (lines.length && /^(\s*|\s{40}.*)$/.test(wordsOf(lines.at(-1)))) lines.pop()
+  lines = lines.filter((line, i) => wordsOf(line) || (i && wordsOf(lines[i - 1])))
   const wide = Math.max(...lines.map(line => wordsOf(line).length)), joined = []
   let before = ''
   for (const line of lines) {
@@ -499,7 +505,8 @@ const showScreen = html => {
     else Object.assign(row.style, { paddingLeft: `${indent}ch`, textIndent: `-${indent}ch` })
     row.append(...line.map(({ text, color, back, bold }) => {
       const piece = document.createElement('span')
-      piece.textContent = text
+      // An iPad draws Claude's own bullet as an emoji.
+      piece.textContent = text.replaceAll('\u23fa', '\u25cf')
       Object.assign(piece.style, { color: color ?? '', backgroundColor: back ?? '', fontWeight: bold ? 600 : '' })
       return piece
     }))
