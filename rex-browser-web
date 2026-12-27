@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { tellServer } from './lib/agents.mjs'
 import { toUrl } from './lib/bar.mjs'
-import { openOn } from './lib/device.mjs'
+import { openOn } from './lib/rex.mjs'
 import { runWeb } from './lib/web.mjs'
 
 const { values, positionals } = parseArgs({

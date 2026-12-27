@@ -59,6 +59,16 @@ moments in one picture. A place in a small shot still works with `click X Y`. Re
 (`brew install ffmpeg`), stops after 5 minutes, and pauses while you have the tab. What an agent typed isn't in the text, but it
 can be seen in the pictures, except passwords.
 
+### Only in Rex
+
+rex-browser knows which Rex terminal each agent runs in, so the page and the terminal work together:
+
+- **You get told.** `ask` marks the agent's tab in Rex as waiting, with its message. On a Mac, Rex can turn that into a
+  notification, a sound and a Dock badge, as you set it in Settings > Notifications. On an iPad it only marks the tab for now.
+- **Talk** shows the agent's live terminal under the page. What you type there goes to the agent, and it keeps its tab.
+- **Point** at something on the page and say what is wrong with it. The agent gets the exact button or field, with a number to use it by.
+- **Open in Rex** brings the agent's terminal to the front.
+
 ### With tldp
 
 If the agent has a tldp status pane in its Rex terminal, the browser uses it:
@@ -135,6 +145,8 @@ are skipped rather than piling up. There are no dependencies.
   you won't find it in Chrome's profile menu.
 - **It listens on loopback only.** The iPad reaches it through Rex.
 - **The link holds a secret** that changes every run. Whoever has the link and can reach the port controls that Chrome, so don't share it.
+- **The page can type to your agents**, but only to one that has a tab here, and never into a plain shell. So whoever has the
+  link can tell your agent what to do.
 - **An agent can use whatever you are signed in to there**, so only sign in to what it may use. It can't open an extension's pages,
   see a password you typed with `look`, or use a tab while you have it. This guards against mistakes, not against a malicious
   program: anything running as you on the Mac can get around it.

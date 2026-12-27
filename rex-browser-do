@@ -25,6 +25,7 @@ const usage = `Usage: rex-browser-do COMMAND
   record stop [--to FILE]     a video for people, and one cheap picture of the steps for you [--frames N]
   record at SECONDS           one moment of it, larger
   wait TEXT [--seconds N]     until TEXT is on the page or in its address
+  pointed                     what your user points at on the page
   js CODE                     run it in the page and print the result
   back, reload, tabs, tab NUMBER, close
 
@@ -66,7 +67,7 @@ if (review) {
   if (kind === 'png' && !words.length) options.large = true
 }
 if (pane && command === 'ask' && words.length) options.step = await waitFor(pane, `In the browser: ${words.join(' ')}`)
-const message = { key: as ? `${place} ${as}` : place, name: as ?? basename(process.cwd()), command, words, options }
+const message = { key: as ? `${place} ${as}` : place, name: as ?? basename(process.cwd()), block: process.env.REX_BLOCK, command, words, options }
 const missing = error => ['ENOENT', 'ECONNREFUSED'].includes(error.code)
 const run = (more = message) => tellServer(profile, more, line => console.error(line))
 /** Sends a command, and starts the browser first if it isn't running. */

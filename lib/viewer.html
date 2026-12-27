@@ -54,6 +54,15 @@
   #hand svg { width: 22px; height: 22px; fill: #111; stroke: #fff }
   #hand div { position: absolute; left: 18px; top: 18px; display: flex; align-items: center; gap: 5px; max-width: 260px; padding: 3px 8px 3px 4px; border-radius: 4px; font-size: 12px; color: #fff; background: #1d1d1f }
   #hand div span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } #hand .rex { width: 16px; height: 16px }
+  #aim { position: absolute; border: 2px solid var(--blue); border-radius: 4px; background: #0a75e822; pointer-events: none }
+  .pointing canvas { cursor: crosshair }
+  #panel { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; max-height: 45%; background: var(--bar); border-top: 1px solid var(--line); box-shadow: 0 -4px 20px #0002 }
+  #panel header, #panel form { display: flex; align-items: center; gap: 6px; padding: 6px 10px } #panel h2 { flex: 1; margin: 0; font-size: 13px; font-weight: 600 }
+  #panel .other { min-height: 30px; padding: 0 10px; font-size: 13px }
+  #screen { flex: 1; margin: 0; padding: 8px 12px; overflow: auto; background: var(--field); font: 11px/1.4 ui-monospace, monospace; user-select: text; -webkit-user-select: text }
+  .pointing #screen { display: none }
+  #words { flex: 1; min-width: 0; height: 34px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 16px; background: var(--field) }
+  #point.on { background: var(--blue); color: #fff }
   #pull { position: absolute; top: 0; left: 50%; translate: -50% 0; display: none; width: 56px; height: 24px; border-radius: 0 0 6px 6px; background: var(--bar); border: 1px solid var(--line); border-top: 0; place-items: center }
   .bare #pull { display: grid }
 
@@ -99,6 +108,8 @@
   <symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.5 12h17M12 3.5c-5 5-5 12 0 17M12 3.5c5 5 5 12 0 17"/></symbol>
   <symbol id="i-return" viewBox="0 0 24 24"><path d="M9 6l-4.5 4.5L9 15M4.5 10.5H15a4.5 4.5 0 0 1 0 9h-3"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12.5V6.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v6V6.5a1.5 1.5 0 0 1 3 0V14c0 3.5-2 6-5.5 6-2.5 0-3.9-1-5.1-3l-2.2-3.6a1.4 1.4 0 0 1 2.3-1.6z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M6 5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6l-4.5 3.5V16H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-aim" viewBox="0 0 24 24"><path d="M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM12 3v5M12 16v5M3 12h5M16 12h5"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4.5 8h3l1.5-2.5h6L16.5 8h3A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8zM12 9.8a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></symbol>
   <symbol id="i-film" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></symbol>
   <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M10 6.5a2 2 0 1 1 4 0V8h3.5A1.5 1.5 0 0 1 19 9.5V12h-1.5a2 2 0 1 0 0 4H19v2.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-9A1.5 1.5 0 0 1 6.5 8H10z"/></symbol>
@@ -117,9 +128,13 @@
   <button class="key" id="tabs" aria-label="Tabs"><span id="count">1</span></button>
   <button class="key" id="more" aria-label="More"><svg viewBox="0 0 24 24"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3"/></svg></button>
 </nav>
-<section id="strap" aria-live="polite"><span id="whose"></span><p><span id="who"></span> <span id="wish"></span></p><button class="other" id="refuse"><svg><use href="#i-cross"/></svg>Can't do it</button><button class="main" id="done"><span id="mark"></span><span id="finish"></span></button></section>
+<section id="strap" aria-live="polite"><span id="whose"></span><p><span id="who"></span> <span id="wish"></span></p><button class="other" id="talk"><svg><use href="#i-chat"/></svg>Talk</button><button class="other" id="refuse"><svg><use href="#i-cross"/></svg>Can't do it</button><button class="main" id="done"><span id="mark"></span><span id="finish"></span></button></section>
 <main><canvas></canvas><textarea id="keys" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type here"></textarea>
   <div id="hand"><svg viewBox="0 0 24 24"><path d="M4 3l15.5 7.2-6.7 2.2-2.6 6.8z"/></svg><div></div></div>
+  <div id="aim" hidden></div>
+  <section id="panel" hidden><header><h2></h2><button class="other" id="goTo">Open in Rex</button><button class="other" id="hush" aria-label="Close"><svg><use href="#i-cross"/></svg></button></header>
+    <pre id="screen"></pre>
+    <form><button type="button" class="other" id="point"><svg><use href="#i-aim"/></svg><span>Point</span></button><input id="words" aria-label="Message to the agent" autocomplete="off" enterkeyhint="send"><button class="main">Send</button></form></section>
   <button id="pull" aria-label="Show the toolbar"><svg><use href="#i-down"/></svg></button></main>
 <div id="menu" class="menu" popover>
   <button id="snap"><svg><use href="#i-camera"/></svg>Save a screenshot</button>
@@ -310,7 +325,10 @@ const strap = agent => {
   $('strap').classList.toggle('down', !!agent)
   document.body.classList.toggle('driven', !!agent && !agent.held)
   held = !!agent?.held
+  if (!agent?.terminal && !$('panel').hidden) talk(false)
   if (!agent) return
+  $('talk').hidden = !agent.terminal
+  $('panel').querySelector('h2').textContent = `${agent.name}'s terminal`
   $('who').textContent = agent.message ? `${agent.name} asks:` : held ? `You have ${agent.name}'s tab. It waits until you give it back.` : `${agent.name} is ${agent.recording ? 'recording' : 'controlling'} this tab`
   $('wish').textContent = agent.message ?? ''
   $('refuse').hidden = !agent.message
@@ -321,11 +339,56 @@ const strap = agent => {
 $('done').onclick = () => { keys.blur(); send(held ? { type: 'done', yes: true } : { type: 'take' }) }
 $('refuse').onclick = () => { keys.blur(); send({ type: 'done', yes: false }) }
 
+// The agent's terminal under the page. Typing there goes to the agent, and doesn't take its tab.
+let asking, pointing = false
+const point = yes => {
+  pointing = yes
+  document.body.classList.toggle('pointing', yes)
+  $('point').classList.toggle('on', yes)
+  $('aim').hidden = true
+  $('point').lastChild.textContent = 'Point'
+}
+const talk = yes => {
+  clearInterval(asking)
+  $('panel').hidden = !yes
+  point(false)
+  if (!yes) return
+  $('screen').textContent = ''
+  send({ type: 'terminal' })
+  asking = setInterval(() => { if (!document.hidden && !pointing) send({ type: 'terminal' }) }, 1000)
+  $('words').focus({ preventScroll: true })
+}
+const showScreen = text => {
+  const screen = $('screen'), low = screen.scrollHeight - screen.scrollTop - screen.clientHeight < 40
+  if (screen.textContent === text) return
+  screen.textContent = text
+  if (low) screen.scrollTop = screen.scrollHeight
+}
+const showAim = ({ x, y, width, height, text }) => {
+  Object.assign($('aim').style, { left: `${x - 3}px`, top: `${y - 3}px`, width: `${width + 2}px`, height: `${height + 2}px` })
+  $('aim').hidden = false
+  $('point').lastChild.textContent = text.length > 40 ? `${text.slice(0, 40)}…` : text
+  $('words').focus({ preventScroll: true })
+}
+$('talk').onclick = () => talk($('panel').hidden)
+$('hush').onclick = () => talk(false)
+$('goTo').onclick = () => send({ type: 'goTo' })
+$('point').onclick = () => point(!pointing)
+document.querySelector('form').onsubmit = event => {
+  event.preventDefault()
+  if ($('words').value.trim()) send({ type: 'say', text: $('words').value, pointing: !$('aim').hidden })
+}
+
 async function state(message) {
+  if (message.terminal !== undefined) showScreen(message.terminal)
+  if (message.pointed) showAim(message.pointed)
+  if (message.said) { $('words').value = ''; point(false) }
   if (message.list) showTabs(message.list)
   if (message.extensions) showExtensions(message.extensions)
   if (message.fields) fields = message.fields
-  if (message.sorry) question({ symbol: 'warn', title: "Couldn't record", text: message.sorry, no: '' })
+  // Closed first, or a terminal that is gone would say so every second.
+  if (message.sorry) talk(false)
+  if (message.sorry) question({ symbol: 'warn', title: "That didn't work", text: message.sorry, no: '' })
   if (message.save) Object.assign(document.createElement('a'), { href: `${location.pathname}/saved`, download: message.save }).click()
   if (message.hand) showHand(message.hand)
   if (message.site !== undefined) {
@@ -383,6 +446,7 @@ const ripple = ({ x, y }) => {
 const place = event => { const box = canvas.getBoundingClientRect(); return { x: event.clientX - box.left, y: event.clientY - box.top } }
 let drag, rolling
 canvas.onpointerdown = event => {
+  if (pointing) return send({ type: 'point', ...place(event) })
   canvas.setPointerCapture(event.pointerId)
   cancelAnimationFrame(rolling)
   if (drag) return
