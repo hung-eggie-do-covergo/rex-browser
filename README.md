@@ -1,8 +1,8 @@
-![rex-browser: local-first, open source Claude-in-Chrome remote browsing for every Rex session](docs/banner.png)
+![rex-browser: a browser you and your agents share](docs/banner.png)
 
 # rex-browser
 
-**Local-first, open source Claude-in-Chrome remote browsing for every Rex session.**
+**A browser you and your agents share.** Local-first, open source, and in any Rex session.
 
 When your coding agent gets stuck at a login, you sign in from your iPad, and it carries on.
 
