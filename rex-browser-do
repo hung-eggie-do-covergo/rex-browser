@@ -88,6 +88,9 @@ const check = async ([url, ...text]) => {
   const opened = await start({ ...mine, command: 'open', words: [url] })
   if (opened.error) return opened
   const found = await run({ ...mine, command: 'wait', words: text, options: { seconds: options.seconds ?? '10' } })
+  // tldp keeps a picture with the proof.
+  const { TLDP_PROOF: proof } = process.env
+  if (!found.error && proof) await run({ ...mine, command: 'shot', words: [], options: { to: absolute(proof), large: true } })
   await run({ ...mine, command: 'close', words: [] })
   return found.error ? { error: `"${text.join(' ')}" is not on the page: ${opened.ok}` } : { ok: 'ok' }
 }

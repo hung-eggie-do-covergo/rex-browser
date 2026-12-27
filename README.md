@@ -76,7 +76,8 @@ rex-browser knows which Rex terminal each agent runs in, so the page and the ter
 
 ### With tldp
 
-If the agent has a tldp status pane in its Rex terminal, the browser uses it:
+If the agent has a tldp status pane in its Rex terminal, the browser uses it. The page shows its steps, what it is on and what
+waits for you, if your tldp has `tldp state`. And from the command line:
 
 ```sh
 rex-browser-do ask "Sign in to GitHub"                 # also shows in the pane as waiting on you, until you tap Done
