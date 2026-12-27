@@ -8,7 +8,7 @@
   html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: Canvas; font: 15px system-ui; -webkit-user-select: none; user-select: none }
   body { display: flex; flex-direction: column }
   nav { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-bottom: 1px solid color-mix(in srgb, CanvasText 15%, Canvas) }
-  button { font: inherit; min-width: 44px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: color-mix(in srgb, CanvasText 8%, Canvas); color: CanvasText; touch-action: manipulation }
+  button, select { font: inherit; min-width: 44px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: color-mix(in srgb, CanvasText 8%, Canvas); color: CanvasText; touch-action: manipulation }
   #site { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; text-align: left }
   #site.unsafe { color: #d22 }
   #delay { font-variant-numeric: tabular-nums; opacity: .7; font-size: 13px; white-space: nowrap }
@@ -18,7 +18,10 @@
 </style>
 <nav>
   <button id="back">Back</button><button id="reload">Reload</button><button id="vault" hidden>Bitwarden</button>
-  <button id="site">Connecting…</button><span id="delay"></span><button id="keyboard">Keyboard</button>
+  <button id="site">Connecting…</button><span id="delay"></span>
+  <select id="picture" aria-label="Picture while the page moves">
+    <option value="auto">Automatic</option><option value="sharp">Sharp</option><option value="smooth">Smooth</option>
+  </select><button id="keyboard">Keyboard</button>
 </nav>
 <main><canvas></canvas><textarea id="keys" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type here"></textarea></main>
 <script>
@@ -27,9 +30,17 @@ const context = canvas.getContext('2d', { alpha: false }), keys = $('keys')
 const socket = new WebSocket(location.href.replace(/^http/, 'ws'))
 socket.binaryType = 'blob'
 const send = message => socket.readyState === 1 && socket.send(JSON.stringify(message))
-let fields = [], inputAt = 0, delays = []
+let fields = [], inputAt = 0, delays = [], painted = [], delay = '', rate = ''
 
-const size = () => send({ type: 'size', width: Math.floor(main.clientWidth), height: Math.floor(main.clientHeight) })
+function size() {
+  const width = main.clientWidth, height = main.clientHeight, scale = devicePixelRatio > 1 ? 2 : 1
+  canvas.width = width * scale; canvas.height = height * scale
+  canvas.style.width = width + 'px'; canvas.style.height = height + 'px'
+  send({ type: 'size', width, height, scale, picture: $('picture').value })
+}
+// A cookie, because the port changes every run and other storage is kept per port.
+$('picture').value = /(?:^|; )picture=(auto|sharp|smooth)/.exec(document.cookie)?.[1] ?? 'auto'
+$('picture').onchange = () => { document.cookie = `picture=${$('picture').value}; max-age=31536000; path=/; samesite=strict`; size() }
 let sizing
 new ResizeObserver(() => { clearTimeout(sizing); sizing = setTimeout(size, 120) }).observe(main)
 visualViewport?.addEventListener('resize', () => { document.body.style.height = visualViewport.height + 'px'; scrollTo(0, 0) })
@@ -50,25 +61,30 @@ async function paint() {
     next = undefined
     const image = await createImageBitmap(blob).catch(() => {})
     if (image) {
-      if (canvas.width !== image.width || canvas.height !== image.height) {
-        canvas.width = image.width; canvas.height = image.height
-        canvas.style.width = image.width / 2 + 'px'; canvas.style.height = image.height / 2 + 'px'
-      }
-      context.drawImage(image, 0, 0)
+      context.drawImage(image, 0, 0, canvas.width, canvas.height)
       image.close()
+      count(blob.size)
       if (inputAt) {
         const at = inputAt
         inputAt = 0
         requestAnimationFrame(() => {
           delays = [...delays.slice(-19), performance.now() - at]
           const middle = [...delays].sort((a, b) => a - b)[delays.length >> 1]
-          $('delay').textContent = `${Math.round(delays.at(-1))} ms, usually ${Math.round(middle)} · ${Math.ceil(blob.size / 1024)} KB`
+          delay = `${Math.round(middle)} ms`
         })
       }
     }
     send({ type: 'painted' })
   }
   painting = false
+}
+const count = bytes => {
+  const now = performance.now()
+  if (now - painted.at(-1) > 250) painted = []
+  painted = [...painted.filter(at => now - at < 1000), now]
+  // The rate is only worth reading while the page moves.
+  if (painted.length > 5) rate = `${Math.round((painted.length - 1) * 1000 / (now - painted[0]))} fps`
+  $('delay').textContent = [delay, rate, `${Math.ceil(bytes / 1024)} KB`].filter(Boolean).join(' · ')
 }
 const touched = () => { inputAt ||= performance.now() }
 

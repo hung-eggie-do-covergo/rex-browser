@@ -35,7 +35,10 @@ With Rex open on the iPad, run this on the Mac:
 - **Tap, drag and flick** as on any page. Tapping a text field brings up the keyboard; the **Keyboard** button does too.
 - **Go somewhere else** by tapping the site's name.
 - **Popups and new tabs** are shown while they are open. **Back** closes a new tab.
-- **The numbers** at the top right are the time from your touch to the next picture, and that picture's size.
+- **Automatic, Sharp or Smooth** sets the picture while the page moves. Automatic is as sharp as your connection allows,
+  Sharp never gets lighter, and Smooth starts light for the highest frame rate. The device remembers it.
+- **The numbers** at the top right are the usual time from your touch to the next picture, the frames per second of the last
+  movement, and the size of the last picture.
 
 Ctrl+C on the Mac stops it and closes Chrome. Logins that a site keeps are still there next time.
 
@@ -75,7 +78,8 @@ Ctrl+L goes to an address, Ctrl+R reloads and Ctrl+Q quits. It needs a terminal 
 3. Rex forwards that `localhost` port to the iPad and opens the page in its built-in browser.
 4. The page draws the pictures, and sends your taps and keys back to Chrome.
 
-If the connection is slow, pictures are skipped instead of piling up. There are no dependencies.
+While the page moves, the pictures get lighter until your device keeps up, and a sharp one follows when it rests. Pictures
+are skipped rather than piling up. There are no dependencies.
 
 ## Safety
 
