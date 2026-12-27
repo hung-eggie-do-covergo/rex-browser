@@ -30,6 +30,12 @@ Add `--to FILE` to keep a shot or video, since the others are deleted when the b
 
 Give each subagent a name with `--as NAME`, or it shares your tabs.
 
+## With a tldp pane
+
+- `ask` shows in your pane by itself. Don't add a step for it.
+- To prove a step with a page: `tldp prove NAME ID 'rex-browser-do check URL "TEXT"'`. It passes when TEXT is on the page. Use it as a proof, not as a check that runs every minute.
+- To have a person judge how something looks: `shot --review "What to look at"` or `record stop --review "..."`. It adds the step and the file.
+
 ## Have a person do it
 
 Only ask when there is something for them to do, not to tell them something: their button says **Done**. Go to the page that needs them, then ask. Say what to do in a few words, since they read it on top of the page:

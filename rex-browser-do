@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, join, resolve as absolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { tellServer } from './lib/agents.mjs'
 import { openIn } from './lib/chrome.mjs'
+import { folderOf, over, paneHere, waitFor } from './lib/tldp.mjs'
 
 const usage = `Usage: rex-browser-do COMMAND
 
@@ -26,6 +28,10 @@ const usage = `Usage: rex-browser-do COMMAND
   js CODE                     run it in the page and print the result
   back, reload, tabs, tab NUMBER, close
 
+  check URL TEXT              passes if TEXT is on that page, in a tab of its own. Made for: tldp prove
+  shot, record stop --review TEXT
+                              also puts it in your tldp pane, for a person to look at
+
   ask MESSAGE [--on DEVICE]   have a person do something in your tab, such as sign in. Waits until they tap Done
   ask                         wait for them again, after an ask that was cut off
 
@@ -39,29 +45,55 @@ let args
 try {
   args = parseArgs({
     allowPositionals: true, options: {
-      new: { type: 'boolean' }, large: { type: 'boolean' }, page: { type: 'boolean' }, to: { type: 'string' }, frames: { type: 'string' }, accept: { type: 'boolean' }, enter: { type: 'boolean' }, help: { type: 'boolean' },
+      new: { type: 'boolean' }, large: { type: 'boolean' }, page: { type: 'boolean' }, to: { type: 'string' }, frames: { type: 'string' }, review: { type: 'string' }, accept: { type: 'boolean' }, enter: { type: 'boolean' }, help: { type: 'boolean' },
       seconds: { type: 'string' }, on: { type: 'string' }, as: { type: 'string' }, profile: { type: 'string' },
     },
   })
 } catch (error) { console.error(error.message); process.exit(2) }
-const { values: { as, profile = join(homedir(), 'Library/Application Support/rex-browser/profile'), help, ...options }, positionals: [command, ...words] } = args
+const { values: { as, profile = join(homedir(), 'Library/Application Support/rex-browser/profile'), help, ...options }, positionals: [command, ...words] } = args, { review } = options
 if (help || !command) { console.error(usage); process.exit(help ? 0 : 2) }
 
 if (options.to) options.to = absolute(options.to)
 const place = process.env.REX_BLOCK ?? process.env.CLAUDE_CODE_SESSION_ID ?? process.cwd()
+const pane = review || command === 'ask' ? paneHere() : undefined
+if (review) {
+  const kind = command === 'shot' ? 'png' : command === 'record' && words[0] === 'stop' ? 'mp4' : undefined
+  if (!kind || !pane) { console.error(kind ? '--review needs a tldp pane in this terminal' : '--review goes with shot or record stop'); process.exit(2) }
+  if (!options.to) {
+    mkdirSync(join(folderOf(pane), 'captures'), { recursive: true })
+    options.to = join(folderOf(pane), 'captures', `${new Date().toISOString().slice(0, 19).replaceAll(':', '-')}.${kind}`)
+  }
+  if (kind === 'png' && !words.length) options.large = true
+}
+if (pane && command === 'ask' && words.length) options.step = await waitFor(pane, `In the browser: ${words.join(' ')}`)
 const message = { key: as ? `${place} ${as}` : place, name: as ?? basename(process.cwd()), command, words, options }
 const missing = error => ['ENOENT', 'ECONNREFUSED'].includes(error.code)
-const run = () => tellServer(profile, message, line => console.error(line))
+const run = (more = message) => tellServer(profile, more, line => console.error(line))
 /** Sends a command, and starts the browser first if it isn't running. */
-const result = await run().catch(async error => {
+const start = first => run(first).catch(async error => {
   if (!missing(error)) throw error
-  if (!['open', 'show'].includes(command)) throw new Error('rex-browser is not open. Start with: open URL')
+  if (!['open', 'show'].includes(first.command)) throw new Error('rex-browser is not open. Start with: open URL')
   if (openIn(profile)) throw new Error('The terminal version has this profile open. Quit it first.')
   spawn(process.execPath, [fileURLToPath(new URL('rex-browser-web', import.meta.url)), '--background', '--profile', profile], { detached: true, stdio: 'ignore' }).unref()
   for (let left = 60; ; left--) {
     await new Promise(resolve => setTimeout(resolve, 250))
-    try { return await run() } catch (error) { if (!missing(error) || !left) throw missing(error) ? new Error("rex-browser didn't start") : error }
+    try { return await run(first) } catch (error) { if (!missing(error) || !left) throw missing(error) ? new Error("rex-browser didn't start") : error }
   }
-}).catch(error => ({ error: error.message }))
+})
+/** One page, one text, and no trace: its tab is its own and closes after. */
+const check = async ([url, ...text]) => {
+  if (!url || !text.length) throw new Error('Use: check URL TEXT')
+  const mine = { ...message, key: `${place} check ${process.pid}`, name: 'check' }
+  const opened = await start({ ...mine, command: 'open', words: [url] })
+  if (opened.error) return opened
+  const found = await run({ ...mine, command: 'wait', words: text, options: { seconds: options.seconds ?? '10' } })
+  await run({ ...mine, command: 'close', words: [] })
+  return found.error ? { error: `"${text.join(' ')}" is not on the page: ${opened.ok}` } : { ok: 'ok' }
+}
+
+const result = await (command === 'check' ? check(words) : start(message)).catch(error => ({ error: error.message }))
+const mine = result.over?.length || (command === 'ask' && result.error) ? pane ?? paneHere() : undefined
+if (mine) for (const id of new Set([...result.over ?? [], ...result.error && options.step ? [options.step] : []])) await over(mine, id)
 if (result.error) { console.error(result.error); process.exit(1) }
 console.log(result.ok)
+if (review) console.log(await waitFor(pane, review, options.to) ? `In the pane ${pane}, for a person to look at` : "tldp didn't take it: add the step yourself")

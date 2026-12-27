@@ -55,6 +55,18 @@ moments in one picture. A place in a small shot still works with `click X Y`. Re
 (`brew install ffmpeg`), stops after 5 minutes, and pauses while you have the tab. What an agent typed isn't in the text, but it
 can be seen in the pictures, except passwords.
 
+### With tldp
+
+If the agent has a tldp status pane in its Rex terminal, the browser uses it:
+
+```sh
+rex-browser-do ask "Sign in to GitHub"                 # also shows in the pane as waiting on you, until you tap Done
+rex-browser-do record stop --review "Is this right?"   # puts the video in the pane for you to open. Works with shot too
+tldp prove NAME live 'rex-browser-do check https://example.com/pricing "New plan"'   # only done once the page says so
+```
+
+`check` opens the page signed in, in a tab of its own, and closes it again.
+
 ### When it needs you
 
 - **Each agent has tabs of its own**, and can't use another's.
