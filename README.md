@@ -67,6 +67,10 @@ can be seen in the pictures, except passwords.
 
 rex-browser knows which Rex terminal each agent runs in, so the page and the terminal work together:
 
+![In Rex on an iPad, a page to book a table opens over the terminal. A person taps Talk and types "Two more friends are coming, and can we do 8 pm?". The agent picks 6 guests and 8:00. They type "Perfect, book it", and it books the table.](docs/talk.gif)
+
+*Filmed on a real iPad with a real agent, at real speed. A script does the tapping and typing, and the website is made up.*
+
 - **You get told.** `ask` marks the agent's tab in Rex as waiting, with its message. On a Mac, Rex can turn that into a
   notification, a sound and a Dock badge, as you set it in Settings > Notifications. On an iPad it only marks the tab for now.
 - **Talk** shows the agent's live terminal under the page. What you type there goes to the agent, and it keeps its tab.
