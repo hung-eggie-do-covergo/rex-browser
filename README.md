@@ -192,3 +192,10 @@ in a terminal. Look there first if that is what you want.
 ## License
 
 [Apache-2.0](LICENSE). Not affiliated with Superlogical, Anthropic, Google or Bitwarden.
+
+## Better with tl;dp
+
+[![Better with tl;dp: the page shows what your agent is on, what comes next and what waits for you](docs/better-with-tldp.png)](https://github.com/hung-eggie-do-covergo/tldp)
+
+[tl;dp](https://github.com/hung-eggie-do-covergo/tldp) is a side pane for your coding agent. With it, the page shows the agent's
+steps, and when the agent needs you in the browser, that shows in the pane. [More about the two together](#with-tldp).
