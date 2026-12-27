@@ -56,13 +56,27 @@
   #hand div span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } #hand .rex { width: 16px; height: 16px }
   #aim { position: absolute; border: 2px solid var(--blue); border-radius: 4px; background: #0a75e822; pointer-events: none }
   .pointing canvas { cursor: crosshair }
-  #panel { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; max-height: 45%; background: var(--bar); border-top: 1px solid var(--line); box-shadow: 0 -4px 20px #0002 }
-  #panel header, #panel form { display: flex; align-items: center; gap: 6px; padding: 6px 10px } #panel h2 { flex: 1; margin: 0; font-size: 13px; font-weight: 600 }
-  #panel .other { min-height: 30px; padding: 0 10px; font-size: 13px }
-  #screen { flex: 1; margin: 0; padding: 8px 12px; overflow: auto; background: var(--field); font: 11px/1.4 ui-monospace, monospace; user-select: text; -webkit-user-select: text }
+  /* Dark in both modes, because the terminal's own colours are made for that. */
+  #panel { color-scheme: dark; position: absolute; right: 16px; bottom: 16px; box-sizing: border-box; display: flex; flex-direction: column; width: min(680px, 100% - 32px); max-height: min(440px, 60%); color: #ececee; background: #1a1a1ce8; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); border: 1px solid #ffffff1f; border-radius: 14px; box-shadow: 0 12px 40px #0006 }
+  #panel header { display: flex; align-items: center; padding: 6px 6px 0 16px } #panel h2 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; color: #98989f }
+  #panel button { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 30px; height: 30px; padding: 0 7px; border-radius: 8px; color: #98989f } #panel button svg { width: 17px; height: 17px }
+  @media (hover: hover) { #panel button:hover { color: #fff; background: #ffffff14 } }
+  #screen { flex: 1; min-height: 0; padding: 4px 16px 10px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #ffffff30 transparent; font: 12px/1.55 ui-monospace, monospace; user-select: text; -webkit-user-select: text }
+  #screen div { min-height: 1.55em; white-space: pre-wrap; overflow-wrap: anywhere } #screen .drawn { white-space: pre; overflow: hidden }
   .pointing #screen { display: none }
-  #words { flex: 1; min-width: 0; height: 34px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 16px; background: var(--field) }
-  #point.on { background: var(--blue); color: #fff }
+  /* Plays again each time the panel opens. Hidden with visibility while pointing, as display would replay it. */
+  #tip { position: absolute; left: 4px; bottom: calc(100% - 2px); display: flex; align-items: center; gap: 4px; pointer-events: none; opacity: 0; animation: tip 3.6s .25s } .pointing #tip { visibility: hidden }
+  #tip svg { width: 30px; height: 30px; rotate: 180deg; fill: #fff; stroke: #1a1a1c; stroke-width: 1.3; filter: drop-shadow(0 -3px 5px #0008); animation: nudge .9s ease-in-out infinite alternate }
+  #tip span { padding: 6px 12px; border-radius: 99px; color: #fff; background: #8e8e9659; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 12px; font-weight: 500; white-space: nowrap }
+  @media (pointer: coarse) { #tip { left: 9px } }
+  @media (prefers-reduced-motion: reduce) { #tip svg { animation: none } }
+  @keyframes tip { 8%, 86% { opacity: 1 } }
+  @keyframes nudge { from { translate: 0 -7px } to { translate: 0 1px } }
+  #panel form { position: relative; display: flex; align-items: center; gap: 4px; margin: 8px; padding: 4px; border-radius: 10px; background: #ffffff12 }
+  #words { flex: 1; min-width: 0; height: 30px; padding: 0 6px; border: 0; outline: 0; background: none; font-size: 14px } #words::placeholder { color: #7c7c83 }
+  #panel #point.on { color: #fff; background: #ffffff24 } #point span:empty { display: none } #point span { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px }
+  #panel #post { color: #1a1a1c; background: #ececee; transition: opacity .15s } #words:placeholder-shown + #post { opacity: .25 }
+  @media (pointer: coarse) { #panel { right: 8px; bottom: 8px; width: calc(100% - 16px) } #panel button { min-width: 40px; height: 40px } #words { height: 40px; font-size: 16px } }
   #pull { position: absolute; top: 0; left: 50%; translate: -50% 0; display: none; width: 56px; height: 24px; border-radius: 0 0 6px 6px; background: var(--bar); border: 1px solid var(--line); border-top: 0; place-items: center }
   .bare #pull { display: grid }
 
@@ -109,6 +123,9 @@
   <symbol id="i-return" viewBox="0 0 24 24"><path d="M9 6l-4.5 4.5L9 15M4.5 10.5H15a4.5 4.5 0 0 1 0 9h-3"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12.5V6.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v6V6.5a1.5 1.5 0 0 1 3 0V14c0 3.5-2 6-5.5 6-2.5 0-3.9-1-5.1-3l-2.2-3.6a1.4 1.4 0 0 1 2.3-1.6z"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M6 5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6l-4.5 3.5V16H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M13 5h6v6M19 5l-8 8M17 14v3.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 17.5v-9A1.5 1.5 0 0 1 6.5 7H10"/></symbol>
+  <symbol id="i-finger" viewBox="0 0 24 24"><path d="M9 14V4.5a1.5 1.5 0 0 1 3 0V11a1.5 1.5 0 0 1 3 0v.5a1.5 1.5 0 0 1 3 0v.5a1.5 1.5 0 0 1 3 0v3a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.6-2.1l-3.6-4.3a1.5 1.5 0 0 1 2.2-2z"/></symbol>
   <symbol id="i-aim" viewBox="0 0 24 24"><path d="M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM12 3v5M12 16v5M3 12h5M16 12h5"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4.5 8h3l1.5-2.5h6L16.5 8h3A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8zM12 9.8a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></symbol>
   <symbol id="i-film" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></symbol>
@@ -132,9 +149,9 @@
 <main><canvas></canvas><textarea id="keys" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type here"></textarea>
   <div id="hand"><svg viewBox="0 0 24 24"><path d="M4 3l15.5 7.2-6.7 2.2-2.6 6.8z"/></svg><div></div></div>
   <div id="aim" hidden></div>
-  <section id="panel" hidden><header><h2></h2><button class="other" id="goTo">Open in Rex</button><button class="other" id="hush" aria-label="Close"><svg><use href="#i-cross"/></svg></button></header>
-    <pre id="screen"></pre>
-    <form><button type="button" class="other" id="point"><svg><use href="#i-aim"/></svg><span>Point</span></button><input id="words" aria-label="Message to the agent" autocomplete="off" enterkeyhint="send"><button class="main">Send</button></form></section>
+  <section id="panel" hidden><header><h2></h2><button id="goTo" aria-label="Open its terminal in Rex" title="Open its terminal in Rex"><svg><use href="#i-out"/></svg></button><button id="hush" aria-label="Close"><svg><use href="#i-cross"/></svg></button></header>
+    <div id="screen"></div>
+    <form><div id="tip" aria-hidden="true"><svg><use href="#i-finger"/></svg><span>Point at something on the page</span></div><button type="button" id="point" aria-label="Point at something" title="Point at something"><svg><use href="#i-aim"/></svg><span></span></button><input id="words" aria-label="Message to the agent" placeholder=" " autocomplete="off" enterkeyhint="send"><button id="post" aria-label="Send"><svg><use href="#i-up"/></svg></button></form></section>
   <button id="pull" aria-label="Show the toolbar"><svg><use href="#i-down"/></svg></button></main>
 <div id="menu" class="menu" popover>
   <button id="snap"><svg><use href="#i-camera"/></svg>Save a screenshot</button>
@@ -328,7 +345,8 @@ const strap = agent => {
   if (!agent?.terminal && !$('panel').hidden) talk(false)
   if (!agent) return
   $('talk').hidden = !agent.terminal
-  $('panel').querySelector('h2').textContent = `${agent.name}'s terminal`
+  $('who').dataset.name = agent.name
+  $('panel').querySelector('h2').textContent = agent.name
   $('who').textContent = agent.message ? `${agent.name} asks:` : held ? `You have ${agent.name}'s tab. It waits until you give it back.` : `${agent.name} is ${agent.recording ? 'recording' : 'controlling'} this tab`
   $('wish').textContent = agent.message ?? ''
   $('refuse').hidden = !agent.message
@@ -346,28 +364,83 @@ const point = yes => {
   document.body.classList.toggle('pointing', yes)
   $('point').classList.toggle('on', yes)
   $('aim').hidden = true
-  $('point').lastChild.textContent = 'Point'
+  $('point').lastChild.textContent = ''
+  $('words').placeholder = yes ? 'Tap something on the page' : `Message ${$('who').dataset.name}`
 }
 const talk = yes => {
   clearInterval(asking)
   $('panel').hidden = !yes
   point(false)
   if (!yes) return
-  $('screen').textContent = ''
+  $('screen').replaceChildren()
+  shownScreen = undefined
   send({ type: 'terminal' })
   asking = setInterval(() => { if (!document.hidden && !pointing) send({ type: 'terminal' }) }, 1000)
   $('words').focus({ preventScroll: true })
 }
-const showScreen = text => {
+const PALETTE = ['#666', '#f27d72', '#7ec77b', '#e0b95c', '#7aa8f0', '#c792ea', '#6cc7c9', '#d0d0d4']
+const colour = value => {
+  const number = Number(/^var\(--vt-palette-(\d+)\)$/.exec(value)?.[1] ?? NaN)
+  if (Number.isNaN(number)) return /^rgb\([\d, ]+\)$/.test(value) ? value : ''
+  if (number < 16) return PALETTE[number % 8]
+  if (number > 231) return `rgb(${Array(3).fill(8 + (number - 232) * 10)})`
+  return `rgb(${[36, 6, 1].map(step => Math.floor((number - 16) / step) % 6).map(part => part && 55 + part * 40)})`
+}
+/** The terminal's lines as pieces of text with their style. Only text, colours and weight are taken over. */
+const linesOf = html => {
+  const lines = [[]]
+  const visit = (node, style) => {
+    if (node.nodeType === 3) {
+      node.data.split('\n').forEach((text, i) => { if (i) lines.push([]); if (text) lines.at(-1).push({ ...style, text: text.replaceAll('\u00a0', ' ') }) })
+    } else for (const child of node.childNodes) visit(child, { color: colour(node.style?.color) || style.color, back: colour(node.style?.backgroundColor) || style.back, bold: node.style?.fontWeight === 'bold' || style.bold })
+  }
+  visit(new DOMParser().parseFromString(html, 'text/html').body, {})
+  return lines
+}
+const wordsOf = line => line.map(({ text }) => text).join('').trimEnd()
+const DRAWN = /[\u2500-\u257f]/
+/** Leaves out the agent's own input box, as ours is right below, and joins the lines that it broke to fit its window. */
+const tidy = lines => {
+  const box = lines.findIndex((line, i) => i > lines.length - 16 && /^\s*\u2500{20}/.test(wordsOf(line)))
+  if (box >= 0) lines = lines.slice(0, box)
+  while (lines.length && /^(\s*|\s{40}.*)$/.test(wordsOf(lines.at(-1)))) lines.pop()
+  const wide = Math.max(...lines.map(line => wordsOf(line).length)), joined = []
+  let before = ''
+  for (const line of lines) {
+    const text = wordsOf(line), [, gap, first] = /^(\s*)(\S*)/.exec(text)
+    const goesOn = gap && before && first && !/^([-*\u2022\u25cf\u23fa\u276f\u23bf]|\d+\.)$/.test(first) && !DRAWN.test(before + text) && before.length + first.length + 1 > wide - 2 && gap.length <= /^\s*(\S\s+)?/.exec(before)[0].length
+    if (goesOn) joined.at(-1).push({ text: joined.at(-1).at(-1).text.endsWith(' ') ? '' : ' ' }, ...line.map((piece, i) => i ? piece : { ...piece, text: piece.text.trimStart() }))
+    else joined.push([...line])
+    before = text
+  }
+  return joined
+}
+let shownScreen
+const showScreen = html => {
+  if (shownScreen === html) return
+  shownScreen = html
   const screen = $('screen'), low = screen.scrollHeight - screen.scrollTop - screen.clientHeight < 40
-  if (screen.textContent === text) return
-  screen.textContent = text
+  screen.replaceChildren(...tidy(linesOf(html)).map(line => {
+    const row = document.createElement('div'), text = wordsOf(line)
+    // What wraps lines up with the text above it, not with the bullet.
+    const indent = /^\s*([-*\u2022\u25cf\u23fa\u276f\u23bf]\s+|\d+\.\s+)?/.exec(text)[0].length
+    if (DRAWN.test(text)) row.className = 'drawn'
+    else Object.assign(row.style, { paddingLeft: `${indent}ch`, textIndent: `-${indent}ch` })
+    row.append(...line.map(({ text, color, back, bold }) => {
+      const piece = document.createElement('span')
+      piece.textContent = text
+      Object.assign(piece.style, { color: color ?? '', backgroundColor: back ?? '', fontWeight: bold ? 600 : '' })
+      return piece
+    }))
+    return row
+  }))
   if (low) screen.scrollTop = screen.scrollHeight
 }
 const showAim = ({ x, y, width, height, text }) => {
   Object.assign($('aim').style, { left: `${x - 3}px`, top: `${y - 3}px`, width: `${width + 2}px`, height: `${height + 2}px` })
   $('aim').hidden = false
-  $('point').lastChild.textContent = text.length > 40 ? `${text.slice(0, 40)}…` : text
+  $('point').lastChild.textContent = text.replace(/^\[\d+\] /, '')
+  $('words').placeholder = 'What about it?'
   $('words').focus({ preventScroll: true })
 }
 $('talk').onclick = () => talk($('panel').hidden)
