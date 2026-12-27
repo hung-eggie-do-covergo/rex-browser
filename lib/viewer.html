@@ -43,16 +43,17 @@
   .main:active { filter: brightness(.88) }
 
   main { flex: 1; position: relative; min-height: 0; overflow: hidden }
-  canvas { position: absolute; inset: 0 auto auto 0; touch-action: none }
+  canvas { cursor: var(--mine, auto); position: absolute; inset: 0 auto auto 0; touch-action: none }
   #keys { position: absolute; width: 1px; height: 24px; opacity: 0; border: 0; padding: 0; font-size: 16px; resize: none; pointer-events: none }
   /* An agent has this tab. The colours are Rex's. */
   main::after { content: ''; position: absolute; inset: 0; border: 3px solid; border-image: linear-gradient(to top right, #71baff, #aa8bff 22%, #ce6efd 42%, #f16596 60%, #ff7943 78%, #ffc300) 1; opacity: 0; transition: opacity .25s; pointer-events: none }
   .driven main::after { opacity: 1 }
   .touch { position: absolute; width: 28px; height: 28px; margin: -14px; border-radius: 50%; pointer-events: none; background: #8888; animation: touch .3s ease-out forwards }
   @keyframes touch { to { opacity: 0 } }
+  .touch.drawn { width: 32px; height: 32px; margin: 0; border-radius: 0; background: none; animation: linger .7s ease-in forwards } @keyframes linger { 40% { opacity: 1 } to { opacity: 0 } }
   #hand { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: transform .3s ease-out, opacity .3s }
-  #hand svg { width: 22px; height: 22px; fill: #111; stroke: #fff }
-  #hand div { position: absolute; left: 18px; top: 18px; display: flex; align-items: center; gap: 5px; max-width: 260px; padding: 3px 8px 3px 4px; border-radius: 4px; font-size: 12px; color: #fff; background: #1d1d1f }
+  #hand > img { display: block; width: 32px; height: 32px }
+  #hand div { position: absolute; left: 24px; top: 26px; display: flex; align-items: center; gap: 5px; max-width: 260px; padding: 3px 8px 3px 4px; border-radius: 4px; font-size: 12px; color: #fff; background: #1d1d1f }
   #hand div span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } #hand .rex { width: 16px; height: 16px }
   #aim { position: absolute; border: 2px solid var(--blue); border-radius: 4px; background: #0a75e822; pointer-events: none }
   .pointing canvas { cursor: crosshair }
@@ -100,6 +101,10 @@
   .menu { position: fixed; inset: auto; margin: 0; padding: 5px; min-width: 220px }
   .menu svg { width: 18px; height: 18px; color: var(--soft) }
   .menu > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; border-radius: 5px; text-align: left }
+  #cursors { width: 292px; padding: 14px } #cursors h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600 } #cursors div + h2 { margin-top: 16px }
+  #cursors div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px }
+  #cursors button { display: grid; justify-items: center; gap: 4px; padding: 12px 0 8px; border-radius: 8px; background: var(--over); font-size: 12px; color: var(--soft) } #cursors img { width: 32px; height: 32px }
+  #cursors [aria-checked=true] { outline: 2px solid var(--blue); outline-offset: -2px; color: var(--ink) }
   .menu select { margin-left: auto } .menu label { display: flex; align-items: center; gap: 10px; padding: 4px 10px }
   .menu select { min-height: 30px; border-radius: 5px; border: 1px solid var(--line); padding: 0 6px; background: var(--bar) }
   #delay { display: block; padding: 4px 10px 6px; color: var(--soft); font-size: 12px; font-variant-numeric: tabular-nums; min-height: 15px }
@@ -126,6 +131,7 @@
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M13 5h6v6M19 5l-8 8M17 14v3.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 17.5v-9A1.5 1.5 0 0 1 6.5 7H10"/></symbol>
   <symbol id="i-finger" viewBox="0 0 24 24"><path d="M9 14V4.5a1.5 1.5 0 0 1 3 0V11a1.5 1.5 0 0 1 3 0v.5a1.5 1.5 0 0 1 3 0v.5a1.5 1.5 0 0 1 3 0v3a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.6-2.1l-3.6-4.3a1.5 1.5 0 0 1 2.2-2z"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5.5 4.5l13.5 6-5.8 2-2.2 6z"/></symbol>
   <symbol id="i-aim" viewBox="0 0 24 24"><path d="M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM12 3v5M12 16v5M3 12h5M16 12h5"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4.5 8h3l1.5-2.5h6L16.5 8h3A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-8A1.5 1.5 0 0 1 4.5 8zM12 9.8a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></symbol>
   <symbol id="i-film" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></symbol>
@@ -147,7 +153,7 @@
 </nav>
 <section id="strap" aria-live="polite"><span id="whose"></span><p><span id="who"></span> <span id="wish"></span></p><button class="other" id="talk"><svg><use href="#i-chat"/></svg>Talk</button><button class="other" id="refuse"><svg><use href="#i-cross"/></svg>Can't do it</button><button class="main" id="done"><span id="mark"></span><span id="finish"></span></button></section>
 <main><canvas></canvas><textarea id="keys" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type here"></textarea>
-  <div id="hand"><svg viewBox="0 0 24 24"><path d="M4 3l15.5 7.2-6.7 2.2-2.6 6.8z"/></svg><div></div></div>
+  <div id="hand"><img alt=""><div></div></div>
   <div id="aim" hidden></div>
   <section id="panel" hidden><header><h2></h2><button id="goTo" aria-label="Open its terminal in Rex" title="Open its terminal in Rex"><svg><use href="#i-out"/></svg></button><button id="hush" aria-label="Close"><svg><use href="#i-cross"/></svg></button></header>
     <div id="screen"></div>
@@ -158,10 +164,12 @@
   <button id="film"><svg><use href="#i-film"/></svg><span></span></button>
   <button id="find"><svg><use href="#i-puzzle"/></svg>Add an extension</button>
   <button id="tuck"><svg><use href="#i-hide"/></svg>Hide the toolbar</button>
+  <button id="dress"><svg><use href="#i-cursor"/></svg>Cursors</button>
   <label><svg><use href="#i-picture"/></svg>Picture while moving <select id="picture"><option value="auto">Automatic</option><option value="sharp">Sharp</option><option value="smooth">Smooth</option></select></label>
   <span id="delay"></span>
 </div>
 <div id="held" class="menu" popover></div>
+<div id="cursors" class="menu" popover><h2>Your cursor</h2><div id="mine" role="radiogroup" aria-label="Your cursor"></div><h2>The agent's cursor</h2><div id="theirs" role="radiogroup" aria-label="The agent's cursor"></div></div>
 <div id="overview" popover><header><h2>Tabs</h2><button class="other" id="fresh"><svg><use href="#i-plus"/></svg>New tab</button><button class="other" id="shut"><svg><use href="#i-back"/></svg>Back to page</button></header><div id="list"></div></div>
 <script>
 const icon = name => `<svg><use href="#i-${name}"/></svg>`
@@ -178,8 +186,55 @@ function size() {
   send({ type: 'size', width, height, scale, picture: $('picture').value })
 }
 // A cookie, because the port changes every run and other storage is kept per port.
-$('picture').value = /(?:^|; )picture=(auto|sharp|smooth)/.exec(document.cookie)?.[1] ?? 'auto'
-$('picture').onchange = () => { document.cookie = `picture=${$('picture').value}; max-age=31536000; path=/; samesite=strict`; size() }
+const keep = (name, value) => { document.cookie = `${name}=${value}; max-age=31536000; path=/; samesite=strict` }
+const kept = name => new RegExp(`(?:^|; )${name}=(\\w+)`).exec(document.cookie)?.[1]
+$('picture').value = /^(auto|sharp|smooth)$/.exec(kept('picture'))?.[0] ?? 'auto'
+$('picture').onchange = () => { keep('picture', $('picture').value); size() }
+
+const ARROW = 'M3 3l21 9.7-9.1 3-3.5 9.2z', FINGER = 'M10 18V4.5a2.1 2.1 0 0 1 4.2 0V13a2 2 0 0 1 4 0v.8a2 2 0 0 1 4 0v.8a2 2 0 0 1 4 0V20a8.5 8.5 0 0 1-8.5 8.5h-1.7a8.5 8.5 0 0 1-6.5-3l-4.7-5.6a2.1 2.1 0 0 1 3.1-2.800z'
+const PIXELS = ['X', 'XX', 'X.X', 'X..X', 'X...X', 'X....X', 'X.....X', 'X......X', 'X.......X', 'X.....XXXX', 'X..X..X', 'X.X X..X', 'XX  X..X', 'X    X..X', '     XXX']
+const pixels = PIXELS.flatMap((row, y) => [...row].map((dot, x) => dot === ' ' ? '' : `<path fill="${dot === 'X' ? '#111' : '#fff'}" d="M${x * 2} ${y * 2}h2v2h-2z"/>`)).join('')
+/** Each one drawn on 32 by 32, with the spot that it points with. */
+const CURSORS = {
+  plain: { name: 'Arrow', at: [3, 3], art: `<path fill="#111" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" d="${ARROW}"/>` },
+  rex: { name: 'Rex', at: [3, 3], art: `<linearGradient id="g" x1=".05" y1=".05" x2=".75" y2=".6"><stop stop-color="#71baff"/><stop offset=".25" stop-color="#aa8bff"/><stop offset=".45" stop-color="#ce6efd"/><stop offset=".63" stop-color="#f16596"/><stop offset=".8" stop-color="#ff7943"/><stop offset="1" stop-color="#ffc300"/></linearGradient><path fill="url(#g)" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" d="${ARROW}"/>` },
+  dino: { name: 'Dinosaur', at: [1, 1], art: '<path fill="#fff" stroke="#3b2168" stroke-width="1.4" stroke-linejoin="round" d="M1.2 1.2L16 6 6 16z"/><g transform="translate(-.5 -1.5) scale(.073)"><path fill="#fbdcec" stroke="#3b2168" stroke-width="20" stroke-linejoin="round" d="M248 104C334 88 430 134 430 208c0 62-44 104-108 122-2 10-3 18-6 27-12 40-46 68-90 68-40 0-72-24-82-62-16 2-32-6-32-20 0-20 26-24 22-44-3-16-40-10-41-30-1-20 32-22 30-42-2-18-34-22-30-42 4-18 34-6 44-20 9-13-10-32 4-44 14-12 32 8 46 2 14-6 6-36 24-40 16-3 24 14 37 21z"/><ellipse cx="218" cy="274" rx="26" ry="34" fill="#3b2168"/><path fill="none" stroke="#3b2168" stroke-width="20" stroke-linecap="round" d="M322 334c-26 8-46 10-70 10"/></g>' },
+  finger: { name: 'Finger', at: [12, 3], art: `<path fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round" d="${FINGER}"/>` },
+  ring: { name: 'Ring', at: [16, 16], art: '<circle cx="16" cy="16" r="11" fill="#0a75e833" stroke="#fff" stroke-width="4.5"/><circle cx="16" cy="16" r="11" fill="none" stroke="#0a75e8" stroke-width="2.2"/><circle cx="16" cy="16" r="2" fill="#0a75e8" stroke="#fff"/>' },
+  pixel: { name: 'Pixel', at: [1, 1], art: `<g shape-rendering="crispEdges">${pixels}</g>` },
+}
+const drawing = style => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">${CURSORS[style].art}</svg>`)}`
+const chosen = { mine: 'plain', theirs: 'plain' }
+/** The drawing as a real cursor, which moves without waiting for us. As pictures, since not every browser takes SVG here. */
+async function wear(style) {
+  if (style === 'plain') return canvas.style.removeProperty('--mine')
+  const image = Object.assign(new Image(), { src: drawing(style) })
+  await image.decode()
+  const [one, two] = [1, 2].map(scale => {
+    const sheet = Object.assign(document.createElement('canvas'), { width: 32 * scale, height: 32 * scale })
+    sheet.getContext('2d').drawImage(image, 0, 0, 32 * scale, 32 * scale)
+    return `url(${sheet.toDataURL()}) ${scale}x`
+  })
+  if (chosen.mine === style) canvas.style.setProperty('--mine', `-webkit-image-set(${one}, ${two}) ${CURSORS[style].at.join(' ')}, auto`)
+}
+const choose = (whose, style) => {
+  chosen[whose] = style
+  for (const tile of $(whose).children) tile.ariaChecked = tile.value === style
+  if (whose === 'mine') return wear(style)
+  const hand = $('hand').firstElementChild
+  hand.src = drawing(style)
+  hand.style.margin = CURSORS[style].at.map(side => `${-side}px`).reverse().join(' 0 0 ')
+}
+for (const whose of ['mine', 'theirs']) {
+  $(whose).append(...Object.entries(CURSORS).map(([style, { name }]) => {
+    const tile = Object.assign(document.createElement('button'), { value: style, role: 'radio', onclick: () => { choose(whose, style); keep(whose, style) } })
+    tile.append(Object.assign(new Image(), { src: drawing(style), alt: '' }), style === 'plain' && whose === 'mine' ? 'Normal' : name)
+    return tile
+  }))
+  const style = kept(whose)
+  choose(whose, Object.hasOwn(CURSORS, style) ? style : 'plain')
+}
+$('dress').onclick = () => { $('menu').hidePopover(); drop($('cursors'), $('more')) }
 let sizing
 new ResizeObserver(() => { clearTimeout(sizing); sizing = setTimeout(size, 120) }).observe(main)
 visualViewport?.addEventListener('resize', () => { document.body.style.height = visualViewport.height + 'px'; scrollTo(0, 0) })
@@ -507,9 +562,14 @@ $('film').onclick = () => { $('menu').hidePopover(); send({ type: 'film' }) }
 $('tuck').onclick = () => { $('menu').hidePopover(); document.body.classList.add('bare') }
 $('pull').onclick = () => document.body.classList.remove('bare')
 // Shown at once, before the picture can answer.
-const ripple = ({ x, y }) => {
+const ripple = ({ x, y }, style = 'plain') => {
   const mark = document.createElement('span')
   mark.className = 'touch'
+  if (style !== 'plain') {
+    mark.classList.add('drawn')
+    mark.style.backgroundImage = `url("${drawing(style)}")`
+    x -= CURSORS[style].at[0]; y -= CURSORS[style].at[1]
+  }
   mark.style.left = x + 'px'; mark.style.top = y + 'px'
   mark.onanimationend = () => mark.remove()
   main.append(mark)
@@ -525,7 +585,8 @@ canvas.onpointerdown = event => {
   if (drag) return
   const at = place(event)
   drag = { id: event.pointerId, start: at, last: at, moved: false, touch: event.pointerType !== 'mouse', speed: { x: 0, y: 0 }, time: event.timeStamp }
-  if (!drag.touch) { touched(); ripple(at); send({ type: 'press', ...at }) }
+  // With a trackpad on an iPad the cursor itself can't be changed.
+  if (!drag.touch) { touched(); ripple(at, matchMedia('(pointer: coarse)').matches ? chosen.mine : 'plain'); send({ type: 'press', ...at }) }
 }
 canvas.onpointermove = event => {
   if (drag?.id !== event.pointerId) return
@@ -544,7 +605,7 @@ canvas.onpointerup = event => {
   const { touch, moved, start, speed, time } = drag, at = place(event)
   drag = undefined
   if (!touch) { send({ type: 'release', ...at }); focusFor(at); return }
-  if (!moved) { touched(); ripple(start); send({ type: 'tap', ...start }); focusFor(start); return }
+  if (!moved) { touched(); ripple(start, chosen.mine); send({ type: 'tap', ...start }); focusFor(start); return }
   if (event.timeStamp - time > 60) return
   let last = performance.now()
   const roll = now => {

@@ -101,6 +101,8 @@ tldp prove NAME live 'rex-browser-do check https://example.com/pricing "New plan
 - **Tap, drag and flick** as on any page. Tapping a text field brings up the keyboard.
 - **Tap the site's name** to go somewhere else.
 - **The number** is how many tabs there are. Tap it to see them, and which agent has which.
+- **Cursors**, in the ⋮ menu, has six looks for your cursor and six for the agent's. Each device remembers its own. Where there
+  is no cursor, such as on an iPad, yours shows where you tap.
 - **The ⋮ menu** saves a screenshot or a recording to your device, hides the toolbar, adds an extension, and sets the picture
   while the page moves: Automatic is as sharp as your connection allows, Sharp never gets lighter, and Smooth starts light for
   the highest frame rate.
