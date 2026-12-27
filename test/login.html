@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Test sign-in</title>
+<style>
+  body { font: 16px system-ui; margin: 0; background: #f3f4f7; color: #1c1e26 }
+  main { max-width: 360px; margin: 32px auto; padding: 24px; background: #fff; border-radius: 12px }
+  label { display: block; margin: 14px 0 4px }
+  input[type=text], input[type=password], select { width: 100%; box-sizing: border-box; font: inherit; padding: 10px }
+  button { font: inherit; padding: 10px 16px; margin: 16px 8px 0 0 }
+  #long { max-width: 360px; margin: auto; line-height: 2 }
+</style>
+<main>
+  <h1>Test sign-in</h1>
+  <p>A local page. Use the name <b>test</b> and the password <b>not-a-secret</b>.</p>
+  <form id="form">
+    <label for="user">Name</label><input id="user" type="text" autocomplete="off">
+    <label for="pass">Password</label><input id="pass" type="password" autocomplete="off">
+    <label for="kind">Account</label>
+    <select id="kind"><option>Personal</option><option>Work</option></select>
+    <label><input id="keep" type="checkbox"> Keep me signed in</label>
+    <button>Sign in</button><button type="button" id="popup">Sign in with a popup</button>
+    <button type="button" id="ask">Ask</button>
+    <p><a id="blank" href="/welcome" target="_blank">Open in a new tab</a></p>
+  </form>
+  <p id="result">Not signed in</p>
+</main>
+<div id="long"></div>
+<script>
+  const $ = id => document.getElementById(id)
+  $('form').onsubmit = e => {
+    e.preventDefault()
+    const ok = $('user').value === 'test' && $('pass').value === 'not-a-secret'
+    if (ok) location.href = '/welcome'
+    else $('result').textContent = 'Wrong name or password'
+  }
+  $('popup').onclick = () => window.open('/popup', 'signin', 'width=400,height=500')
+  $('ask').onclick = () => { $('result').textContent = confirm('Continue?') ? 'Said yes' : 'Said no' }
+  addEventListener('message', e => { $('result').textContent = e.data })
+  for (let i = 1; i <= 80; i++) $('long').append(`Line ${i}`, document.createElement('br'))
+</script>

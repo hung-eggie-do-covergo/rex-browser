@@ -1,0 +1,30 @@
+#!/usr/bin/env node
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { parseArgs } from 'node:util'
+import { run } from './lib/app.mjs'
+import { toUrl } from './lib/bar.mjs'
+
+const usage = `Usage: rex-browser [--stats] [--profile DIR] [URL]
+
+  Tap the site name or press Ctrl+L to go somewhere, Ctrl+R to reload, Ctrl+Q to quit.
+  --stats        show image size, delay and the last tap in the address bar
+  --profile DIR  keep the Chrome profile in DIR`
+
+let args
+try {
+  args = parseArgs({ allowPositionals: true, options: { stats: { type: 'boolean' }, help: { type: 'boolean' }, profile: { type: 'string' } } })
+} catch (error) {
+  console.error(`${error.message}\n\n${usage}`)
+  process.exit(2)
+}
+const url = toUrl(args.positionals[0] ?? 'about:blank')
+if (args.values.help || !url || !process.stdin.isTTY || !process.stdout.isTTY) {
+  console.error(args.values.help ? usage : url ? 'rex-browser needs a terminal.' : `Not a web address.\n\n${usage}`)
+  process.exit(args.values.help ? 0 : 2)
+}
+await run({
+  url,
+  stats: args.values.stats,
+  profile: args.values.profile ?? join(homedir(), 'Library/Application Support/rex-browser/profile'),
+})
