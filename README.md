@@ -6,12 +6,13 @@
 
 When your coding agent gets stuck at a login, you sign in from your iPad, and it carries on.
 
-rex-browser runs Chrome on your Mac. Your agent uses it from the command line, and you can see and use it on your iPad, inside the [Rex](https://www.superlogical.com/rex) app. You
-tap, scroll and type there, and it happens in the Chrome on the Mac. The login stays on the Mac, where your agent needs it.
+rex-browser runs Chrome on your Mac. Your agent uses it from the command line, and you can see and use it on your iPad or
+another Mac, through the [Rex](https://www.superlogical.com/rex) app. You tap, scroll and type there, and it happens in the
+Chrome on the first Mac. The login stays there, where your agent needs it.
 
-![A command in Rex opens a sign-in page from the Mac's Chrome on the iPad. It is signed in to, then a Wikipedia article is opened and scrolled.](docs/demo.gif)
+![An agent fills in a booking form and asks for a sign-in. A person signs in and taps Done. Then they point at the time, type "Make it 8 pm", and the agent changes it.](docs/demo.gif)
 
-*A real iPad, in real time, filmed at about 9 pictures a second, before the bar was redesigned. The taps are scripted and the sign-in page is a test page.*
+*The real page, on a test website. The taps and the agent are scripted.*
 
 It is a prototype: one person has used it, on one Mac and one iPad. It isn't made by the people behind Rex, and the dinosaur in the logo is based on theirs.
 
@@ -181,5 +182,4 @@ in a terminal. Look there first if that is what you want.
 
 ## License
 
-[Apache-2.0](LICENSE). Not affiliated with Superlogical, Anthropic, Google or Bitwarden. The demo shows Wikipedia's
-[iPad](https://en.wikipedia.org/wiki/IPad) article, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+[Apache-2.0](LICENSE). Not affiliated with Superlogical, Anthropic, Google or Bitwarden.
