@@ -60,6 +60,8 @@ if (help || !command) { console.error(usage); process.exit(help ? 0 : 2) }
 
 if (options.to) options.to = absolute(options.to)
 const block = await blockHere(), place = block ?? process.env.CLAUDE_CODE_SESSION_ID ?? process.cwd()
+// For what is started from here, such as tldp.
+if (block) process.env.REX_BLOCK = block; else delete process.env.REX_BLOCK
 const pane = review || command === 'ask' ? paneIn(block) : undefined
 if (review) {
   const kind = command === 'shot' ? 'png' : command === 'record' && words[0] === 'stop' ? 'mp4' : undefined
