@@ -185,7 +185,7 @@ are skipped rather than piling up. There are no dependencies.
 
 ## What doesn't work
 
-- Sites with strict bot checks, such as claude.ai, may not let you in. They can tell that a program controls this Chrome.
+- Sites with strict bot checks, such as claude.ai and Cloudflare's dashboard, may not let you in. They can tell that a program controls this Chrome.
 - Dropdown menus (`<select>`) don't show their list on your device. Agents can choose from them.
 - Agents only see frames from another site as a picture.
 - Passkeys from iCloud, the Mac, a security key or a phone's QR code. Only an extension's can work, such as Bitwarden's.
