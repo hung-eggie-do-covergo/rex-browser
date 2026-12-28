@@ -10,9 +10,26 @@ rex-browser runs Chrome on your Mac. Your agent uses it from the command line, a
 another Mac, through the [Rex](https://www.superlogical.com/rex) app. You tap, scroll and type there, and it happens in the
 Chrome on the first Mac. The login stays there, where your agent needs it.
 
-![An agent fills in a booking form and asks for a sign-in. A person signs in and taps Done. Then they point at the time, type "Make it 8 pm", and the agent changes it.](docs/demo.gif)
+<img src="docs/ipad.gif" width="100%" alt="An iPad on a desk. An agent books a table on it by itself: the day, 4 guests, the time. Then the page asks for a sign-in, and a person starts typing on the iPad's keyboard.">
 
-*The real page, on a test website. The taps and the agent are scripted.*
+*Filmed on a real iPad, 1.5 times as fast. The website is made up, and the agent's steps are scripted.*
+
+<table>
+<tr>
+<th width="50%">It asks, you sign in, it carries on</th>
+<th width="50%">Talk to it from the page</th>
+</tr>
+<tr>
+<td><img src="docs/demo.gif" alt="An agent fills in a booking form and asks for a sign-in. A person signs in and taps Done. Then they point at the time, type &quot;Make it 8 pm&quot;, and the agent changes it."></td>
+<td><img src="docs/talk.gif" alt="In Rex on an iPad, a page to book a table opens over the terminal. A person taps Talk and types &quot;Two more friends are coming, and can we do 8 pm?&quot;. The agent picks 6 guests and 8:00. They type &quot;Perfect, book it&quot;, and it books the table."></td>
+</tr>
+<tr>
+<td valign="top"><em>The real page, on a test website. The taps and the agent are scripted.</em></td>
+<td valign="top"><em>A real iPad and a real agent, at real speed. A script does the tapping and typing.</em></td>
+</tr>
+</table>
+
+## Good to know
 
 **It only works with Rex, and it only works because of Rex.** Rex carries the page to your other devices, tells you when an agent
 needs you, and lets you talk to that agent from the page. Sorry, tmux, herdr, Zellij and friends. We still love you.
@@ -47,7 +64,8 @@ rex-browser-do click 9
 rex-browser-do ask "Sign in to GitHub"    # opens on your device, and waits until you tap Done
 ```
 
-The browser starts by itself, and closes after two hours without use. `rex-browser-do --help` lists every command.
+The browser starts by itself. An agent's tabs close when it says it is finished, or when its terminal is closed. Chrome quits five
+minutes after the last tab is closed, or after two hours without use. `rex-browser-do --help` lists every command.
 
 ### Pictures and recordings
 
@@ -66,10 +84,6 @@ can be seen in the pictures, except passwords.
 ### Only in Rex
 
 rex-browser knows which Rex terminal each agent runs in, so the page and the terminal work together:
-
-![In Rex on an iPad, a page to book a table opens over the terminal. A person taps Talk and types "Two more friends are coming, and can we do 8 pm?". The agent picks 6 guests and 8:00. They type "Perfect, book it", and it books the table.](docs/talk.gif)
-
-*Filmed on a real iPad with a real agent, at real speed. A script does the tapping and typing, and the website is made up.*
 
 - **You get told.** `ask` marks the agent's tab in Rex as waiting, with its message. On a Mac, Rex can turn that into a
   notification, a sound and a Dock badge, as you set it in Settings > Notifications. On an iPad it only marks the tab for now.

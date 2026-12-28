@@ -28,7 +28,8 @@ const usage = `Usage: rex-browser-do COMMAND
   wait TEXT [--seconds N]     until TEXT is on the page or in its address
   pointed                     what your user points at on the page, a thing or an area
   js CODE                     run it in the page and print the result
-  back, reload, tabs, tab NUMBER, close
+  back, reload, tabs, tab NUMBER
+  close                       your tabs, when you are finished. Without --as: all of this terminal's
 
   check URL TEXT              passes if TEXT is on that page, in a tab of its own. Made for: tldp prove
   shot, record stop --review TEXT
