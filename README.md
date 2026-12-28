@@ -38,20 +38,24 @@ It is a prototype: one person has used it, on one Mac and one iPad. It isn't mad
 
 ## Set up
 
-You need macOS, Google Chrome, and Rex on the Mac and the iPad. On a Mac with Apple silicon, there is nothing else to install:
+You need a Mac with Apple silicon, Google Chrome, and Rex on the Mac and the iPad.
+
+Install it from the terminal:
 
 ```sh
 mkdir rex-browser && cd rex-browser
 curl -L https://github.com/hung-eggie-do-covergo/rex-browser/releases/latest/download/rex-browser-macos-arm64.tar.gz | tar xz
 ```
 
-Use these commands rather than your browser's download, which macOS blocks because Apple hasn't checked the file. Or run it from
-the source, with Node 22 or newer:
+Or download it by hand:
 
-```sh
-git clone https://github.com/hung-eggie-do-covergo/rex-browser
-cd rex-browser
-```
+1. [Download rex-browser](https://github.com/hung-eggie-do-covergo/rex-browser/releases/latest/download/rex-browser-macos-arm64.tar.gz)
+   and double-click the file to unpack it.
+2. In a terminal, go to the unpacked folder and run `./rex-browser-do --help`. The first time, macOS says it can't check the file. Click **Done**.
+3. Open **System Settings > Privacy & Security**, scroll down to the message about rex-browser, and click **Open Anyway**.
+4. Run `./rex-browser-do --help` again and click **Open**. macOS won't ask after that.
+
+To run it from the source instead, clone this repo. That needs Node 22 or newer. It is also the way for an Intel Mac, but nobody has tried that yet.
 
 In Rex on the iPad, turn on Remote Control in the settings. That lets the Mac open a page there.
 
