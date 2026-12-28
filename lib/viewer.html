@@ -187,7 +187,7 @@ function size() {
   room = { width, height, scale }
   send({ type: 'size', width, height, scale, picture: $('picture').value })
 }
-// A cookie, because the port changes every run and other storage is kept per port.
+// A cookie, because the port can change and other storage is kept per port.
 const keep = (name, value) => { document.cookie = `${name}=${value}; max-age=31536000; path=/; samesite=strict` }
 const kept = name => new RegExp(`(?:^|; )${name}=(\\w+)`).exec(document.cookie)?.[1]
 $('picture').value = /^(auto|sharp|smooth)$/.exec(kept('picture'))?.[0] ?? 'auto'

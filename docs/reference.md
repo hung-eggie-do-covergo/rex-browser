@@ -1,0 +1,140 @@
+# rex-browser reference
+
+Every command, option and file. [The guide](guide.md) explains how they work together.
+
+[rex-browser-do](#rex-browser-do) · [rex-browser-web](#rex-browser-web) · [rex-browser](#rex-browser) · [Environment](#environment) ·
+[Files](#files) · [Exit codes](#exit-codes)
+
+## rex-browser-do
+
+For agents. `open`, `show` and `check` start the browser if it isn't running.
+
+### Pages and tabs
+
+| Command | |
+| --- | --- |
+| `open URL [--new]` | Opens a page in the agent's tab, or in one more tab with `--new`. |
+| `back`, `reload` | As in any browser. |
+| `tabs` | Lists the agent's tabs, with a `*` at the one it works in. |
+| `tab NUMBER` | Goes to that tab. |
+| `close` | Closes the agent's tabs. Without `--as`, those of every agent in this terminal. Also works while a person is asked, which then counts as Can't do it. |
+
+### Reading
+
+| Command | |
+| --- | --- |
+| `look [TEXT]` | The page as text, with a `[number]` for each thing that can be used. With TEXT, only the lines that have it. Cut at 16,000 characters. |
+| `shot [NUMBER]` | Saves a picture of what is on the screen, or of only that thing, and prints its path, size and cost in tokens. At most 800 pixels. If nothing changed since the last one, it says so. |
+| `shot --large` | Up to 1568 pixels. |
+| `shot --page` | The whole page, up to 10,000 pixels down. |
+| `wait TEXT [--seconds N]` | Waits until TEXT is on the page or in its address, for 20 seconds unless you say otherwise. |
+| `js CODE` | Runs it in the page and prints the result. |
+| `pointed` | What the person points at: a thing with its number, or a picture of an area and what is inside. |
+
+### Acting
+
+| Command | |
+| --- | --- |
+| `click NUMBER [--accept]` | Clicks it. If the page then asks "are you sure?", the answer is no, or yes with `--accept`. |
+| `click X Y` | Clicks a place in the last `shot`. |
+| `type NUMBER TEXT [--enter]` | Replaces what is in a field, or chooses in a list. `--enter` presses Enter after it. |
+| `type TEXT [--enter]` | Types where the cursor is. |
+| `key NAME` | Such as `Enter`, `Tab`, `Escape`, `ArrowDown` or `Shift+Tab`. |
+| `scroll [up\|down] [PIXELS]` | Down by most of a screen, unless you say otherwise. |
+
+Numbers come from the last `look`. After the page changes, look again.
+
+### Recording
+
+| Command | |
+| --- | --- |
+| `record start` | Films the agent's tab, for 5 minutes at most. |
+| `record stop [--frames N]` | Ends it. Gives a video for people, the steps as text, and one picture of up to 6 moments, or N, at most 12. |
+| `record at SECONDS` | One moment of it, larger. |
+
+### People
+
+| Command | |
+| --- | --- |
+| `ask MESSAGE [--on DEVICE]` | Opens the tab on a person's device and waits until they tap Done. Fails if they tap Can't do it. |
+| `ask` | Waits for them again, after an `ask` that was cut off. |
+| `show [URL] [--on DEVICE]` | Opens the browser on a device, on the agent's tab if it has one, or on a new tab with URL. |
+| `quit` | Closes the browser for everyone. |
+
+### Checks
+
+| Command | |
+| --- | --- |
+| `check URL TEXT [--seconds N]` | Passes if TEXT is on that page within 10 seconds, or N. It uses a tab of its own and closes it. |
+
+### Options
+
+| Option | |
+| --- | --- |
+| `--as NAME` | Be another agent, with tabs of its own. For subagents that share a terminal. |
+| `--on DEVICE` | A part of the device's name in `rex client ls`. |
+| `--to FILE` | Where `shot` or `record stop` saves. Otherwise it is deleted when the browser closes. |
+| `--review TEXT` | With `shot` or `record stop`: also puts it in the tldp pane, for a person to look at. |
+| `--profile DIR` | Use the Chrome profile in DIR. |
+| `--help` | The short version of this page. |
+
+## rex-browser-web
+
+For people: starts the browser and prints the link to its page. If the browser is running already, it opens that on your device instead.
+
+```sh
+rex-browser-web [--client DEVICE] [--devtools] [--profile DIR] [URL]
+```
+
+| Option | |
+| --- | --- |
+| `--client DEVICE` | Opens the page on that device. |
+| `--devtools` | Turns on Chrome's DevTools port, for Playwright and the like. Then any program on the Mac can control everything in that Chrome, including an unlocked password manager. Chrome writes the port to `DevToolsActivePort` in the profile. |
+| `--profile DIR` | Use the Chrome profile in DIR. |
+
+Ctrl+C stops it and closes Chrome.
+
+## rex-browser
+
+The first version, which draws the page in the terminal itself. It works in Rex without Remote Control, but it is slower, and agents can't
+use it. It needs a terminal with Kitty graphics, and is only tested in Rex. Its DevTools port is always on.
+
+```sh
+rex-browser [--stats] [--profile DIR] [URL]
+```
+
+| Key | |
+| --- | --- |
+| Ctrl+L | Go to an address |
+| Ctrl+R | Reload |
+| Ctrl+Q | Quit |
+
+`--stats` shows the size of each picture, the delay and the last tap in the address bar.
+
+## Environment
+
+| Variable | |
+| --- | --- |
+| `REX_BLOCK` | Set by Rex. Says which terminal an agent runs in. Without it there is no Talk, Point or alert. |
+| `CLAUDE_CODE_SESSION_ID` | Tells agents apart outside Rex. Without either, the folder does. |
+| `TLDP_HOME` | Where tldp keeps its panes. |
+| `TLDP_PROOF` | Set by `tldp prove`: where `check` saves a picture of the page. |
+
+## Files
+
+| Path | |
+| --- | --- |
+| `~/Library/Application Support/rex-browser/profile` | The Chrome profile: logins, cookies and settings |
+| `Added Extensions` in it | The extensions you added |
+| `agents.sock` in it | How `rex-browser-do` reaches the browser |
+| `rex-browser-…` in the system's temporary folder | Screenshots and recordings, until the browser closes |
+
+It uses port 47392 on this Mac only, or a random one if that is taken.
+
+## Exit codes
+
+| Code | `rex-browser-do` |
+| --- | --- |
+| 0 | It worked. |
+| 1 | It didn't, and the reason is printed. Also when a person couldn't do what was asked, or a `check` didn't pass. |
+| 2 | The command was wrong. |

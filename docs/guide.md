@@ -1,0 +1,160 @@
+# rex-browser guide
+
+[The first sign-in](#the-first-sign-in) · [Use the page](#use-the-page) · [Share it with an agent](#share-it-with-an-agent) ·
+[Talk and Point](#talk-and-point) · [Alerts](#alerts) · [Pictures and recordings](#pictures-and-recordings) · [Extensions](#extensions) ·
+[With tldp](#with-tldp) · [When it closes](#when-it-closes) · [Safety](#safety) · [What doesn't work](#what-doesnt-work) ·
+[When something is wrong](#when-something-is-wrong)
+
+[Install](install.md) comes first. [The reference](reference.md) lists every command, and [how it works](design.md) explains the design.
+
+## The first sign-in
+
+With the skill installed, ask your agent for something that needs a login, such as "change my GitHub bio". It runs commands like these:
+
+```sh
+rex-browser-do open https://github.com/settings/profile
+rex-browser-do look                       # the page as text, with a [number] for each thing to use
+rex-browser-do ask "Sign in to GitHub"    # opens on your device, and waits until you tap Done
+rex-browser-do look
+rex-browser-do type 2 "New bio"
+rex-browser-do click 9
+rex-browser-do close
+```
+
+At `ask`, the page opens on your device with a bar that says what the agent needs. Sign in, tap **Done**, and it carries on. If you
+can't, tap **Can't do it**, and it is told so. If several agents ask, they take turns.
+
+The page opens where it is open already, else on the device you used last, else on the one that connected to Rex last. It shows on
+one device at a time.
+
+You can also open a page yourself. `iPad` is the device's name in `rex client ls`:
+
+```sh
+rex-browser-do show https://github.com/login --on iPad
+```
+
+## Use the page
+
+- **Tap, drag and flick** as on any page. Tapping a text field brings up the keyboard.
+- **Tap the site's name** to go somewhere else.
+- **The number** is how many tabs there are. Tap it to see them, and which agent has which.
+- **The ⋮ menu** has the rest:
+  - Save a screenshot or a recording to your device.
+  - Add an extension.
+  - Hide the toolbar.
+  - **Cursors** has six looks for your cursor and six for the agent's. Each device remembers its own. Where there is no cursor,
+    such as on an iPad, yours shows where you tap.
+  - **Picture while moving**: Automatic is as sharp as your connection allows, Sharp never gets lighter, and Smooth starts light for
+    the highest frame rate.
+
+## Share it with an agent
+
+- **Each agent has tabs of its own**, and can't use another's. Agents that share a terminal share tabs, unless each has a name: `--as NAME`.
+- **You can tell when an agent has a tab**: a row at the top says so, and the page has a frame in Rex's colours.
+- **You can use its tab while it works.** Nothing you do there stops it. It is told, so it looks again.
+- **Pause** makes it wait until you tap **Resume**. Do that before you type a password it didn't ask you for, as you share one keyboard focus.
+
+## Talk and Point
+
+These need an agent that runs in a Rex terminal.
+
+- **Talk** shows the agent's live terminal under the page. What you type there goes to the agent, and it keeps its tab.
+- **Point**, in Talk, picks something on the page to say something about. The agent gets the exact button or field, with a number to use it by.
+  Or drag a box over an area: the agent gets a picture of just that, and what is inside it.
+- **Open its terminal in Rex** is the arrow at the top of Talk.
+
+## Alerts
+
+`ask` marks the agent's tab in Rex as waiting, with its message. On a Mac, Rex can turn that into a notification, a sound and a Dock
+badge, as you set it in **Settings > Notifications**. On an iPad it only marks the tab for now.
+
+## Pictures and recordings
+
+```sh
+rex-browser-do shot                       # small by default, about 530 tokens
+rex-browser-do shot 7                     # only thing number 7, often under 100
+rex-browser-do record start
+rex-browser-do record stop --to demo.mp4  # a video for you, and one cheap picture of the steps for the agent
+```
+
+Each prints what it costs the agent to look at. The agent doesn't have to open the video: it gets the steps as text, and a few moments
+in one picture.
+
+A recording needs ffmpeg (`brew install ffmpeg`), stops after 5 minutes, and pauses while you have the tab. What an agent typed isn't in
+the text, but it can be seen in the pictures, except passwords.
+
+## Extensions
+
+Nothing is built in. Tap **⋮**, then **Add an extension** to open the Chrome Web Store, and add one as usual. You see what it asks for on
+your device before it is added. To remove it, hold its icon, or right-click it.
+
+- Each one gets an icon in the bar, which opens its popup as a page. **Back** returns to the site.
+- New versions are looked for once a day and used from the next start. One that asks for more is skipped: remove it and add it again.
+- Extensions that act on the current tab from their popup may not work, because the popup is a tab of its own.
+
+With Bitwarden, you can fill in passwords and use the passkeys it keeps. It locks again whenever Chrome closes. Its passkeys were tested in
+the [terminal version](reference.md#rex-browser), but not yet on the iPad page.
+
+## With tldp
+
+If the agent has a [tldp](https://github.com/hung-eggie-do-covergo/tldp) status pane in its Rex terminal, the browser uses it. The page
+shows the agent's steps, what it is on and what waits for you. That needs tldp 0.10 or newer. And from the command line:
+
+```sh
+rex-browser-do ask "Sign in to GitHub"                 # also shows in the pane as waiting on you, until you tap Done
+rex-browser-do record stop --review "Is this right?"   # puts the video in the pane for you to open. Works with shot too
+tldp prove NAME live 'rex-browser-do check https://example.com/pricing "New plan"'   # only done once the page says so
+```
+
+`check` opens the page signed in, in a tab of its own, and closes it again.
+
+## When it closes
+
+The browser starts by itself when an agent needs it, and cleans up after itself:
+
+- An agent's tabs close when it runs `close`, or a minute or two after its terminal is closed.
+- Chrome quits five minutes after the last page is closed, or after two hours without use. Not while you are looking at it.
+- Logins that a site keeps are still there next time. Bitwarden is locked again.
+
+One that you started with `rex-browser-web` runs until you press Ctrl+C.
+
+## Safety
+
+- **It never opens your everyday Chrome profile.** On first start it makes its own, called Rex Browser, in
+  `~/Library/Application Support/rex-browser`, and uses that every time. You won't find it in Chrome's profile menu.
+- **An agent can use whatever you are signed in to there**, so only sign in to what it may use. It can't open an extension's pages, see a
+  password with `look`, or use a tab while you have it.
+- **It listens on this Mac only.** Your device reaches it through Rex.
+- **The link holds a secret** that changes every run. Whoever has the link and can reach the port controls that Chrome and can tell your
+  agent what to do, so don't share it.
+- **It doesn't log or save** what you type or the pictures, except screenshots and recordings that you or an agent make. Those are deleted
+  when it closes, unless they were saved somewhere. Chrome's own password saving is off.
+
+This guards against mistakes, not against a malicious program: anything running as you on the Mac can get around it. [How it works](design.md#security)
+has the details.
+
+## What doesn't work
+
+- Sites with strict bot checks, such as claude.ai and Cloudflare's dashboard, may not let you in. They can tell that a program controls this
+  Chrome, and rex-browser doesn't hide it.
+- Dropdown menus (`<select>`) don't show their list on your device. Agents can choose from them.
+- Agents only see frames from another site as a picture.
+- Passkeys from iCloud, the Mac, a security key or a phone's QR code. Only an extension's can work, such as Bitwarden's.
+- Downloads, file uploads and HTTP password prompts.
+- Chrome is a normal app on the Mac, hidden as with Cmd+H, and shows for a moment when a window opens.
+- One copy at a time per profile.
+
+## When something is wrong
+
+| It says | Try |
+| --- | --- |
+| `rex-browser didn't start` | Run `./rex-browser-web` in the rex-browser folder to see why. Chrome has to be in Applications. |
+| `No device is connected to Rex`, or `iPad is not connected to Rex` | Open Rex on the device. `rex client ls` on the Mac shows what is connected. |
+| `Rex couldn't open it on iPad` | Turn on Remote Control in Rex on the device. Right after Rex restarts there, wait a minute: the old connection can still be listed. |
+| `rex-browser is already open` | Another copy has the profile. Quit that one, or run the `kill` command it prints. |
+| `The terminal version has this profile open` | Quit `rex-browser` with Ctrl+Q. |
+| `Open the whole link that rex-browser-web printed` | The link is from an earlier run. Run `rex-browser-do show`. |
+| `Your user has your tab for now` | You paused the agent, or it asked you for something. Tap **Resume** or **Done**. |
+| `Recordings need ffmpeg` | `brew install ffmpeg` |
+
+For anything else, [open an issue](https://github.com/hung-eggie-do-covergo/rex-browser/issues).
