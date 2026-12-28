@@ -8,9 +8,19 @@ import { toUrl } from './lib/bar.mjs'
 import { openOn } from './lib/rex.mjs'
 import { runWeb } from './lib/web.mjs'
 
-const { values, positionals } = parseArgs({
-  allowPositionals: true, options: { profile: { type: 'string' }, client: { type: 'string' }, devtools: { type: 'boolean' }, background: { type: 'boolean' } },
-})
+const usage = `Usage: rex-browser-web [--client DEVICE] [--devtools] [--profile DIR] [URL]
+
+  --client DEVICE  open the page on this device, named as in: rex client ls
+  --devtools       also open Chrome's DevTools port. Any program on this Mac can then control this Chrome
+  --profile DIR    use the Chrome profile in DIR`
+
+let values, positionals
+try {
+  ({ values, positionals } = parseArgs({
+    allowPositionals: true, options: { profile: { type: 'string' }, client: { type: 'string' }, devtools: { type: 'boolean' }, background: { type: 'boolean' }, help: { type: 'boolean' } },
+  }))
+} catch (error) { console.error(error.message); process.exit(2) }
+if (values.help) { console.error(usage); process.exit(0) }
 const url = toUrl(positionals[0] ?? 'about:blank')
 if (!url) { console.error('Not a web address.'); process.exit(2) }
 const profile = values.profile ?? join(homedir(), 'Library/Application Support/rex-browser/profile')
