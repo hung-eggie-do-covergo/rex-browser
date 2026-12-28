@@ -38,7 +38,15 @@ It is a prototype: one person has used it, on one Mac and one iPad. It isn't mad
 
 ## Set up
 
-You need macOS, Google Chrome, Node 22 or newer, and Rex on the Mac and the iPad. There is nothing else to install:
+You need macOS, Google Chrome, and Rex on the Mac and the iPad. On a Mac with Apple silicon, there is nothing else to install:
+
+```sh
+mkdir rex-browser && cd rex-browser
+curl -L https://github.com/hung-eggie-do-covergo/rex-browser/releases/latest/download/rex-browser-macos-arm64.tar.gz | tar xz
+```
+
+Use these commands rather than your browser's download, which macOS blocks because Apple hasn't checked the file. Or run it from
+the source, with Node 22 or newer:
 
 ```sh
 git clone https://github.com/hung-eggie-do-covergo/rex-browser
