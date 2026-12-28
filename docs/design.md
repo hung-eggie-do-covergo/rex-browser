@@ -66,6 +66,10 @@ Rex can only show a terminal in a pane for now, not a web page. So the page open
 Chrome asks before it adds an extension, in a window that would never show on your device. So the store's button calls rex-browser instead. It
 downloads the extension from Google, checks its signature, and asks you on the page. An update that wants more permissions is not installed.
 
+It runs from that download at first. From the next start Chrome has its own copy from the store, asked for with a file in the profile's
+`External Extensions`, and rex-browser switches it on. A copy that only rex-browser loads would be missing when nothing controls Chrome. If the
+store can't be reached, the download is used again.
+
 ## Closing
 
 A browser that an agent started has nobody to close it, so it looks once a minute:

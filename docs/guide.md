@@ -135,7 +135,7 @@ It is the Mac's own Screen Sharing, so turn that on first, in **System Settings 
 
 - **Only you can open it**, and only while an agent asks for it. The agent gets no picture of it.
 - **It doesn't save or log** your password or what you type.
-- **Extensions you added here aren't in that window.** Add one there from the Chrome Web Store if you need it.
+- **Your extensions are there too**, such as Bitwarden, which you unlock again. One you added just now comes after the browser's next start.
 - Other agents have to wait meanwhile. Their tabs close and open again afterwards, so what they typed but didn't send is lost.
 - A site can still refuse the browser once a program controls it again.
 - It also works for an agent without a tab here, such as one that uses your everyday Chrome. Then no window is opened for you.
