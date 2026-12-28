@@ -44,7 +44,7 @@ rex-browser-do show https://github.com/login --on iPad
   - Hide the toolbar.
   - **Cursors** has six looks for your cursor and six for the agent's. Each device remembers its own. Where there is no cursor,
     such as on an iPad, yours shows where you tap.
-  - **Picture while moving**: Automatic is as sharp as your connection allows, Sharp never gets lighter, and Smooth starts light for
+  - **Picture while moving**: Sharp, unless you change it. Automatic gets lighter when your connection is slow, and Smooth starts light for
     the highest frame rate.
 
 ## Share it with an agent
