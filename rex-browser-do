@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { tellServer } from './lib/agents.mjs'
 import { openIn } from './lib/chrome.mjs'
-import { folderOf, over, paneHere, waitFor } from './lib/tldp.mjs'
+import { blockHere } from './lib/rex.mjs'
+import { folderOf, over, paneIn, waitFor } from './lib/tldp.mjs'
 
 const usage = `Usage: rex-browser-do COMMAND
 
@@ -57,8 +58,8 @@ const { values: { as, profile = join(homedir(), 'Library/Application Support/rex
 if (help || !command) { console.error(usage); process.exit(help ? 0 : 2) }
 
 if (options.to) options.to = absolute(options.to)
-const place = process.env.REX_BLOCK ?? process.env.CLAUDE_CODE_SESSION_ID ?? process.cwd()
-const pane = review || command === 'ask' ? paneHere() : undefined
+const block = await blockHere(), place = block ?? process.env.CLAUDE_CODE_SESSION_ID ?? process.cwd()
+const pane = review || command === 'ask' ? paneIn(block) : undefined
 if (review) {
   const kind = command === 'shot' ? 'png' : command === 'record' && words[0] === 'stop' ? 'mp4' : undefined
   if (!kind || !pane) { console.error(kind ? '--review needs a tldp pane in this terminal' : '--review goes with shot or record stop'); process.exit(2) }
@@ -69,7 +70,7 @@ if (review) {
   if (kind === 'png' && !words.length) options.large = true
 }
 if (pane && command === 'ask' && words.length) options.step = await waitFor(pane, `In the browser: ${words.join(' ')}`)
-const message = { key: as ? `${place} ${as}` : place, name: as ?? basename(process.cwd()), block: process.env.REX_BLOCK, command, words, options }
+const message = { key: as ? `${place} ${as}` : place, name: as ?? basename(process.cwd()), block, command, words, options }
 const missing = error => ['ENOENT', 'ECONNREFUSED'].includes(error.code)
 const run = (more = message) => tellServer(profile, more, line => console.error(line))
 /** Sends a command, and starts the browser first if it isn't running. */
@@ -100,7 +101,7 @@ const check = async ([url, ...text]) => {
 }
 
 const result = await (command === 'check' ? check(words) : start(message)).catch(error => ({ error: error.message }))
-const mine = result.over?.length || (command === 'ask' && result.error) ? pane ?? paneHere() : undefined
+const mine = result.over?.length || (command === 'ask' && result.error) ? pane ?? paneIn(block) : undefined
 if (mine) for (const id of new Set([...result.over ?? [], ...result.error && options.step ? [options.step] : []])) await over(mine, id)
 if (result.error) { console.error(result.error); process.exit(1) }
 console.log(result.ok)

@@ -56,7 +56,7 @@ rex-browser-do show https://github.com/login --on iPad
 
 ## Talk and Point
 
-These need an agent that runs in a Rex terminal.
+These need an agent that runs in a Rex terminal. When it isn't clear which terminal that is, they aren't there.
 
 - **Talk** shows the agent's live terminal under the page. What you type there goes to the agent, and it keeps its tab.
 - **Point**, in Talk, picks something on the page to say something about. The agent gets the exact button or field, with a number to use it by.
