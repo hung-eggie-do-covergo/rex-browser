@@ -87,6 +87,9 @@ you on the Mac.
 - **Text from a website** is marked as such when an agent reads it, so that it isn't taken for an instruction. That helps, but can't be relied on.
 - **Talk** types only to an agent that has a tab here. The name of what you point at comes from the website, so it isn't typed into the terminal:
   the agent asks for it with `pointed`.
+- **The whole screen** opens only while an agent asks for it with `--screen`, from the page that already has it open, and needs the Mac's own name and
+  password. rex-browser passes the bytes on without keeping them. Agents get no command for it. If the agent has a page open, Chrome restarts without the
+  pipe on the same profile, so for that time nothing controls it. **Done** restarts it with the pipe.
 - **DevTools** goes over a pipe that only rex-browser holds. `--devtools` opens a port as well, and the terminal version always does.
 - **Bot checks** can tell that a program controls this Chrome. rex-browser doesn't disguise it.
 
@@ -108,6 +111,7 @@ GitHub builds it on every push, and opens a page with it as a check. A tag such 
 | `lib/agents.mjs` | What agents can do, asking and pausing |
 | `lib/look.mjs` | What runs inside a website to read and point |
 | `lib/chrome.mjs`, `lib/keys.mjs`, `lib/socket.mjs` | Starting Chrome, its key events, the WebSocket |
+| `lib/mirror.mjs`, `lib/screen.html`, `lib/novnc.js` | The Mac's whole screen: a relay to its Screen Sharing, the page for it, and [noVNC](https://github.com/novnc/noVNC) in one file |
 | `lib/capture.mjs` | Recordings |
 | `lib/extensions.mjs` | Adding, updating and removing extensions |
 | `lib/rex.mjs`, `lib/tldp.mjs` | Rex and tldp |

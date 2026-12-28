@@ -57,6 +57,7 @@ Numbers come from the last `look`. After the page changes, look again.
 | Command | |
 | --- | --- |
 | `ask MESSAGE [--on DEVICE]` | Opens the tab on a person's device and waits until they tap Done. Fails if they tap Can't do it. |
+| `ask MESSAGE --screen` | The same, and lets them open this Mac's whole screen, with this browser as a normal window on the agent's page. Works without a tab too. Needs Screen Sharing to be on. |
 | `ask` | Waits for them again, after an `ask` that was cut off. |
 | `show [URL] [--on DEVICE]` | Opens the browser on a device, on the agent's tab if it has one, or on a new tab with URL. |
 | `quit` | Closes the browser for everyone. |

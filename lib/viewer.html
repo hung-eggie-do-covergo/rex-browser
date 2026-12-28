@@ -37,6 +37,12 @@
   #strap.down { display: flex } nav:has(+ #strap.down) { border-bottom-color: transparent }
   #whose { color: var(--blue); margin-right: 6px }
   #strap button { min-height: 28px; padding: 0 12px; font-size: 13px } #strap .other { background: none; color: var(--soft) }
+  /* Rex's colours run around it until it is tapped, as an agent only asks for the screen when nothing else will do. */
+  @property --turn { syntax: '<angle>'; inherits: false; initial-value: 0deg }
+  #strap #mirror:not(.mirroring) { color: var(--ink); font-weight: 600; border: 2px solid transparent; background: linear-gradient(var(--bar), var(--bar)) padding-box, conic-gradient(from var(--turn), #71baff, #aa8bff, #ce6efd, #f16596, #ff7943, #ffc300, #71baff) border-box; animation: turn 2.5s linear infinite }
+  .mirroring ~ #talk { display: none }
+  @keyframes turn { to { --turn: 360deg } }
+  @media (prefers-reduced-motion: reduce) { #strap #mirror { animation: none } }
   #strap p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--soft) } #wish { color: var(--ink) }
   .main, .other { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 16px; border-radius: 6px; white-space: nowrap } .main { background: var(--blue); color: #fff; font-weight: 600 } .other { background: var(--over) }
   .main svg, .other svg { width: 16px; height: 16px; stroke-width: 2 }
@@ -46,6 +52,7 @@
   canvas { cursor: var(--mine, auto); position: absolute; inset: 0 auto auto 0; touch-action: none }
   #keys { position: absolute; width: 1px; height: 24px; opacity: 0; border: 0; padding: 0; font-size: 16px; resize: none; pointer-events: none }
   /* An agent has this tab. The colours are Rex's. */
+  iframe { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; border: 0 }
   main::after { content: ''; position: absolute; inset: 0; border: 3px solid; border-image: linear-gradient(to top right, #71baff, #aa8bff 22%, #ce6efd 42%, #f16596 60%, #ff7943 78%, #ffc300) 1; opacity: 0; transition: opacity .25s; pointer-events: none }
   .driven main::after { opacity: 1 }
   .touch { position: absolute; width: 28px; height: 28px; margin: -14px; border-radius: 50%; pointer-events: none; background: #8888; animation: touch .3s ease-out forwards }
@@ -153,7 +160,7 @@
   <button class="key" id="tabs" aria-label="Tabs"><span id="count">1</span></button>
   <button class="key" id="more" aria-label="More"><svg viewBox="0 0 24 24"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3"/></svg></button>
 </nav>
-<section id="strap" aria-live="polite"><span id="whose"></span><p><span id="who"></span> <span id="wish"></span></p><button class="other" id="steps" hidden><svg><use href="#i-list"/></svg><span></span></button><button class="other" id="talk"><svg><use href="#i-chat"/></svg>Talk</button><button class="other" id="refuse"><svg><use href="#i-cross"/></svg>Can't do it</button><button class="main" id="done"><span id="mark"></span><span id="finish"></span></button></section>
+<section id="strap" aria-live="polite"><span id="whose"></span><p><span id="who"></span> <span id="wish"></span></p><button class="other" id="steps" hidden><svg><use href="#i-list"/></svg><span></span></button><button class="other" id="mirror" hidden>Show the Mac's screen</button><button class="other" id="talk"><svg><use href="#i-chat"/></svg>Talk</button><button class="other" id="refuse"><svg><use href="#i-cross"/></svg>Can't do it</button><button class="main" id="done"><span id="mark"></span><span id="finish"></span></button></section>
 <main><canvas></canvas><textarea id="keys" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type here"></textarea>
   <div id="hand"><img alt=""><div></div></div>
   <div id="aim" hidden></div>
@@ -411,8 +418,18 @@ const showSteps = steps => {
     ? [make('h2', title), ...list.slice(0, 5).map(({ text }) => make('p', text)), ...list.length > 5 ? [make('p', `and ${list.length - 5} more`)] : []] : []))
 }
 $('steps').onclick = () => drop($('plan'), $('steps'))
-let held = false
+let held = false, mirror
+/** The Mac's whole screen over the page, only while an agent asks for it and after a tap. */
+const mirrored = yes => {
+  mirror?.remove()
+  mirror = yes ? Object.assign(document.createElement('iframe'), { src: `${location.pathname}/screen`, title: "The Mac's screen" }) : undefined
+  if (mirror) { talk(false); main.append(mirror) }
+  $('mirror').classList.toggle('mirroring', yes)
+  $('mirror').textContent = yes ? 'Hide the screen' : "Show the Mac's screen"
+}
+$('mirror').onclick = () => mirrored(!mirror)
 const strap = agent => {
+  if (mirror && !agent?.screen) mirrored(false)
   $('strap').classList.toggle('down', !!agent)
   document.body.classList.toggle('driven', !!agent && !agent.held)
   held = !!agent?.held
@@ -424,6 +441,7 @@ const strap = agent => {
   $('who').textContent = agent.message ? `${agent.name} asks:` : held ? `${agent.name} is paused` : `${agent.name} is ${agent.recording ? 'recording' : 'controlling'} this tab`
   $('wish').textContent = agent.message ?? ''
   $('refuse').hidden = !agent.message
+  $('mirror').hidden = !agent.screen
   $('mark').innerHTML = icon(agent.message ? 'check' : held ? 'play' : 'pause')
   $('finish').textContent = agent.message ? 'Done' : held ? 'Resume' : 'Pause'
   $('done').className = held ? 'main' : 'other'

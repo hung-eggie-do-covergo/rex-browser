@@ -2,7 +2,7 @@
 
 [The first sign-in](#the-first-sign-in) · [Use the page](#use-the-page) · [Share it with an agent](#share-it-with-an-agent) ·
 [Talk and Point](#talk-and-point) · [Alerts](#alerts) · [Pictures and recordings](#pictures-and-recordings) · [Extensions](#extensions) ·
-[With tldp](#with-tldp) · [When it closes](#when-it-closes) · [Safety](#safety) · [What doesn't work](#what-doesnt-work) ·
+[With tldp](#with-tldp) · [When it closes](#when-it-closes) · [The Mac's whole screen](#the-macs-whole-screen) · [Safety](#safety) · [What doesn't work](#what-doesnt-work) ·
 [When something is wrong](#when-something-is-wrong)
 
 [Install](install.md) comes first. [The reference](reference.md) lists every command, and [how it works](design.md) explains the design.
@@ -118,6 +118,29 @@ The browser starts by itself when an agent needs it, and cleans up after itself:
 
 One that you started with `rex-browser-web` runs until you press Ctrl+C.
 
+## The Mac's whole screen
+
+This is a last resort. Some sites refuse a browser that a program controls, and some passkey windows only show on the Mac. An agent can then ask with the whole screen:
+
+```sh
+rex-browser-do ask --screen "Sign in to Cloudflare"
+```
+
+1. Tap **Show the Mac's screen**, which glows in Rex's colours, and sign in with your name and password on that Mac. The browser starts again as a normal window, on the same
+   page, and comes to the front.
+2. Do what it needs. **+** and **−** zoom, **Move** drags the zoomed screen around, and **Keyboard** types.
+3. Tap **Done**. The window goes back to the page you know, and the agent carries on with your login. That takes a few seconds.
+
+It is the Mac's own Screen Sharing, so turn that on first, in **System Settings > General > Sharing**. It closes after 5 minutes without use.
+
+- **Only you can open it**, and only while an agent asks for it. The agent gets no picture of it.
+- **It doesn't save or log** your password or what you type.
+- **Extensions you added here aren't in that window.** Add one there from the Chrome Web Store if you need it.
+- Other agents have to wait meanwhile. Their tabs close and open again afterwards, so what they typed but didn't send is lost.
+- A site can still refuse the browser once a program controls it again.
+- It also works for an agent without a tab here, such as one that uses your everyday Chrome. Then no window is opened for you.
+- It is slower than the page, and fiddly on a small screen.
+
 ## Safety
 
 - **It never opens your everyday Chrome profile.** On first start it makes its own, called Rex Browser, in
@@ -136,10 +159,10 @@ has the details.
 ## What doesn't work
 
 - Sites with strict bot checks, such as claude.ai and Cloudflare's dashboard, may not let you in. They can tell that a program controls this
-  Chrome, and rex-browser doesn't hide it.
+  Chrome, and rex-browser doesn't hide it. Signing in with [the whole screen](#the-macs-whole-screen) can help.
 - Dropdown menus (`<select>`) don't show their list on your device. Agents can choose from them.
 - Agents only see frames from another site as a picture.
-- Passkeys from iCloud, the Mac, a security key or a phone's QR code. Only an extension's can work, such as Bitwarden's.
+- Passkeys from iCloud, the Mac, a security key or a phone's QR code. In the page only an extension's can work, such as Bitwarden's.
 - Downloads, file uploads and HTTP password prompts.
 - Chrome is a normal app on the Mac, hidden as with Cmd+H, and shows for a moment when a window opens.
 - One copy at a time per profile.

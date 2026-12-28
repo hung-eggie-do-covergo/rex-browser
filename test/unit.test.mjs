@@ -154,5 +154,6 @@ test('a long message from the page arrives whole, also in pieces', async () => {
   head[0] = 129; head[1] = 255; head.writeBigUInt64BE(BigInt(text.length), 2)
   const message = Buffer.concat([head, Buffer.from(text)])
   for (const part of [message.subarray(0, 9), message.subarray(9, 70_000), message.subarray(70_000)]) socket.emit('data', part)
-  assert.equal(await got, text)
+  // Not equal(): when it fails, working out the difference takes all the memory there is.
+  assert.ok(String(await got) === text)
 })

@@ -37,6 +37,7 @@ const usage = `Usage: rex-browser-do COMMAND
                               also puts it in your tldp pane, for a person to look at
 
   ask MESSAGE [--on DEVICE]   have a person do something in your tab, such as sign in. Waits until they tap Done
+      [--screen]              and let them open this Mac's whole screen, for what only works there, such as a passkey window
   ask                         wait for them again, after an ask that was cut off
 
   show [--on DEVICE]          open the browser on a device, on your tab if you have one
@@ -49,7 +50,7 @@ let args
 try {
   args = parseArgs({
     allowPositionals: true, options: {
-      new: { type: 'boolean' }, large: { type: 'boolean' }, page: { type: 'boolean' }, to: { type: 'string' }, frames: { type: 'string' }, review: { type: 'string' }, accept: { type: 'boolean' }, enter: { type: 'boolean' }, help: { type: 'boolean' },
+      new: { type: 'boolean' }, large: { type: 'boolean' }, page: { type: 'boolean' }, to: { type: 'string' }, frames: { type: 'string' }, review: { type: 'string' }, accept: { type: 'boolean' }, enter: { type: 'boolean' }, screen: { type: 'boolean' }, help: { type: 'boolean' },
       seconds: { type: 'string' }, on: { type: 'string' }, as: { type: 'string' }, profile: { type: 'string' },
     },
   })
@@ -76,7 +77,7 @@ const run = (more = message) => tellServer(profile, more, line => console.error(
 /** Sends a command, and starts the browser first if it isn't running. */
 const start = first => run(first).catch(async error => {
   if (!missing(error)) throw error
-  if (!['open', 'show'].includes(first.command)) throw new Error('rex-browser is not open. Start with: open URL')
+  if (!['open', 'show'].includes(first.command) && !options.screen) throw new Error('rex-browser is not open. Start with: open URL')
   if (openIn(profile)) throw new Error('The terminal version has this profile open. Quit it first.')
   // The built file holds all three commands, and picks one by the name it is started with.
   const file = isSea() ? [] : [fileURLToPath(new URL('rex-browser-web', import.meta.url))]

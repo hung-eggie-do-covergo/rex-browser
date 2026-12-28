@@ -91,7 +91,7 @@ in a terminal. Look there first if that is what you want.
 
 ## License
 
-[Apache-2.0](LICENSE). Not affiliated with Superlogical, Anthropic, Google or Bitwarden.
+[Apache-2.0](LICENSE), except [noVNC](https://github.com/novnc/noVNC) in `lib/novnc.js`, which is MPL-2.0 with parts under MIT and BSD. Not affiliated with Superlogical, Anthropic, Google or Bitwarden.
 
 ## Better with tl;dp
 
