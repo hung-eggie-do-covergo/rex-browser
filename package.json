@@ -1,6 +1,6 @@
 {
   "name": "rex-browser",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A browser you and your agents share, in any Rex session",
   "license": "Apache-2.0",
   "private": true,
