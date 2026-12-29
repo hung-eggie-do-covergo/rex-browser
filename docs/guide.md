@@ -168,7 +168,7 @@ has the details.
 - Dropdown menus (`<select>`) don't show their list on your device. Agents can choose from them.
 - Agents only see frames from another site as a picture.
 - Passkeys from iCloud, the Mac, a security key or a phone's QR code. In the page only an extension's can work, such as Bitwarden's.
-- Downloads, file uploads and HTTP password prompts.
+- Downloads and HTTP password prompts. Files can be uploaded by agents, from the Mac, but not from your device.
 - Chrome is a normal app on the Mac, hidden as with Cmd+H, and shows for a moment when a window opens.
 - One copy at a time per profile.
 

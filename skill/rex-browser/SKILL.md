@@ -12,6 +12,7 @@ rex-browser-do open https://example.com/settings
 rex-browser-do look              # the page as text, with a [number] for each thing you can use
 rex-browser-do click 4
 rex-browser-do type 2 "New name" --enter
+rex-browser-do upload 7 ~/Movies/clip.mp4   # 7 is the button that asks for a file
 rex-browser-do close             # when you are finished
 ```
 

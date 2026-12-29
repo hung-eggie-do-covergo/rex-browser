@@ -39,6 +39,7 @@ For agents. `open`, `show` and `check` start the browser if it isn't running.
 | `click X Y` | Clicks a place in the last `shot`. |
 | `type NUMBER TEXT [--enter]` | Replaces what is in a field, or chooses in a list. `--enter` presses Enter after it. |
 | `type TEXT [--enter]` | Types where the cursor is. |
+| `upload NUMBER FILE...` | Gives the page files from this Mac. The number is of the button or field that asks for them. |
 | `key NAME` | Such as `Enter`, `Tab`, `Escape`, `ArrowDown` or `Shift+Tab`. |
 | `scroll [up\|down] [PIXELS]` | Down by most of a screen, unless you say otherwise. |
 

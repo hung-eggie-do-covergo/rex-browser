@@ -19,6 +19,7 @@ const usage = `Usage: rex-browser-do COMMAND
   click X Y                   click a place in the last shot
   type NUMBER TEXT [--enter]  replace what is in a field, or choose in a list
   type TEXT                   type where the cursor is
+  upload NUMBER FILE...       give it files from this Mac. NUMBER is the button or field that asks for them
   key NAME                    Enter, Tab, Escape, ArrowDown, Shift+Tab ...
   scroll [up|down] [PIXELS]
   shot [NUMBER]               save a small picture, or one of just that thing, and print its path and cost
@@ -59,6 +60,7 @@ const { values: { as, profile = join(homedir(), 'Library/Application Support/rex
 if (help || !command) { console.error(usage); process.exit(help ? 0 : 2) }
 
 if (options.to) options.to = absolute(options.to)
+if (command === 'upload') words.push(...words.splice(1).map(file => absolute(file)))
 const block = await blockHere(), place = block ?? process.env.CLAUDE_CODE_SESSION_ID ?? process.cwd()
 // For what is started from here, such as tldp.
 if (block) process.env.REX_BLOCK = block; else delete process.env.REX_BLOCK
