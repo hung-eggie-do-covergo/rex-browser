@@ -149,6 +149,7 @@
   <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M10 6.5a2 2 0 1 1 4 0V8h3.5A1.5 1.5 0 0 1 19 9.5V12h-1.5a2 2 0 1 0 0 4H19v2.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-9A1.5 1.5 0 0 1 6.5 8H10z"/></symbol>
   <symbol id="i-hide" viewBox="0 0 24 24"><path d="M4 5h16M12 20V10M8 13.5l4-4 4 4"/></symbol>
   <symbol id="i-picture" viewBox="0 0 24 24"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 5 5zM4 16.5l4.5-4.5 3.5 3.5 2.5-2.5 5.5 5M15.5 9h.01"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><path d="M4.5 5h15A1.5 1.5 0 0 1 21 6.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5zM9 20.5h6M12 17v3.5"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7M10.5 11v5M13.5 11v5"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
 </svg>
@@ -174,6 +175,7 @@
   <button id="snap"><svg><use href="#i-camera"/></svg>Save a screenshot</button>
   <button id="film"><svg><use href="#i-film"/></svg><span></span></button>
   <button id="find"><svg><use href="#i-puzzle"/></svg>Add an extension</button>
+  <button id="glance"><svg><use href="#i-screen"/></svg>Show the Mac's screen</button>
   <button id="tuck"><svg><use href="#i-hide"/></svg>Hide the toolbar</button>
   <button id="dress"><svg><use href="#i-cursor"/></svg>Cursors</button>
   <label><svg><use href="#i-picture"/></svg>Picture while moving <select id="picture"><option value="sharp">Sharp</option><option value="auto">Automatic</option><option value="smooth">Smooth</option></select></label>
@@ -420,7 +422,7 @@ const showSteps = steps => {
     ? [make('h2', title), ...list.slice(0, 5).map(({ text }) => make('p', text)), ...list.length > 5 ? [make('p', `and ${list.length - 5} more`)] : []] : []))
 }
 $('steps').onclick = () => drop($('plan'), $('steps'))
-let held = false, mirror
+let held = false, own = false, mirror
 /** The Mac's whole screen over the page, only while an agent asks for it and after a tap. */
 const mirrored = yes => {
   mirror?.remove()
@@ -440,15 +442,15 @@ const strap = agent => {
   $('talk').hidden = !agent.terminal
   $('who').dataset.name = agent.name
   $('panel').querySelector('h2').textContent = agent.name
-  $('who').textContent = agent.message ? `${agent.name} asks:` : held ? `${agent.name} is paused` : `${agent.name} is ${agent.recording ? 'recording' : 'controlling'} this tab`
+  $('who').textContent = agent.own ? "You have the Mac's screen" : agent.message ? `${agent.name} asks:` : held ? `${agent.name} is paused` : `${agent.name} is ${agent.recording ? 'recording' : 'controlling'} this tab`
   $('wish').textContent = agent.message ?? ''
   $('refuse').hidden = !agent.message
-  $('mirror').hidden = !agent.screen
-  $('mark').innerHTML = icon(agent.message ? 'check' : held ? 'play' : 'pause')
-  $('finish').textContent = agent.message ? 'Done' : held ? 'Resume' : 'Pause'
+  $('mirror').hidden = !agent.screen || !!agent.own
+  $('mark').innerHTML = icon(agent.message || agent.own ? 'check' : held ? 'play' : 'pause')
+  $('finish').textContent = agent.message || agent.own ? 'Done' : held ? 'Resume' : 'Pause'
   $('done').className = held ? 'main' : 'other'
 }
-$('done').onclick = () => { keys.blur(); send(held ? { type: 'done', yes: true } : { type: 'take' }) }
+$('done').onclick = () => { keys.blur(); send(own ? { type: 'screen', yes: false } : held ? { type: 'done', yes: true } : { type: 'take' }) }
 $('refuse').onclick = () => { keys.blur(); send({ type: 'done', yes: false }) }
 
 // The agent's terminal under the page. Typing there goes to the agent, and doesn't take its tab.
@@ -602,7 +604,9 @@ async function state(message) {
     document.title = message.agent?.message ? `(!) ${message.agent.message}` : 'rex-browser'
     $('sites').replaceChildren(...message.sites.length > 1 ? message.sites.map(({ id, site, shown }) =>
       Object.assign(document.createElement('button'), { textContent: site, ariaCurrent: shown, onclick: () => { keys.blur(); send({ type: 'tab', id }) } })) : [])
-    strap(message.agent && { ...message.agent, recording: message.recording === true })
+    own = message.own
+    strap(own ? { own, screen: true, held: true, name: '' } : message.agent && { ...message.agent, recording: message.recording === true })
+    if (own && !mirror) mirrored(true)
     $('more').classList.toggle('recording', !!message.recording)
     $('film').lastChild.textContent = message.recording === 'mine' ? 'Stop recording' : 'Record this tab'
     storeButton(message.store)
@@ -633,6 +637,11 @@ $('shut').onclick = () => $('overview').hidePopover()
 $('more').onclick = () => drop($('menu'), $('more'))
 $('snap').onclick = () => { $('menu').hidePopover(); send({ type: 'picture' }) }
 $('film').onclick = () => { $('menu').hidePopover(); send({ type: 'film' }) }
+$('glance').onclick = async () => {
+  $('menu').hidePopover()
+  const text = address ? 'This browser opens there as a normal window, on the same page. Agents have to wait until you tap Done.' : ''
+  if (await question({ symbol: 'screen', title: "Show the Mac's screen?", text, yes: 'Show it' })) send({ type: 'screen', yes: true })
+}
 $('tuck').onclick = () => { $('menu').hidePopover(); document.body.classList.add('bare') }
 $('pull').onclick = () => document.body.classList.remove('bare')
 // Shown at once, before the picture can answer.

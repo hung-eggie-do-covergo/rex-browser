@@ -136,7 +136,9 @@ rex-browser-do ask --screen "Sign in to Cloudflare"
 
 It is the Mac's own Screen Sharing, so turn that on first, in **System Settings > General > Sharing**. It closes after 5 minutes without use.
 
-- **Only you can open it**, and only while an agent asks for it. The agent gets no picture of it.
+- **You can also open it yourself**, without an agent asking: tap **⋮**, then **Show the Mac's screen**. If you leave without tapping Done, the browser goes
+  back by itself after two minutes.
+- **Only you can open it.** An agent can ask for it, but gets no picture of it.
 - **It doesn't save or log** your password or what you type.
 - **Your extensions are there too**, such as Bitwarden, which you unlock again. One you added just now comes after the browser's next start.
 - Other agents have to wait meanwhile. Their tabs close and open again afterwards, so what they typed but didn't send is lost.
