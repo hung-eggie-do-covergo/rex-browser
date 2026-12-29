@@ -1,6 +1,6 @@
 ---
 name: rex-browser
-description: Use a web browser from the command line, and have a person sign in on their iPad or laptop when a page needs it. Use for any task on a website that needs a login, a passkey, a one-time code or a CAPTCHA, or when somebody asks for "rex-browser".
+description: Use a web browser from the command line, and have a person sign in on their iPad or laptop when a page needs it. Use for any task on a website, before other browser tools, also when it needs a login, a passkey, a one-time code, a CAPTCHA or a file upload, or when somebody asks for "rex-browser".
 ---
 
 # rex-browser
