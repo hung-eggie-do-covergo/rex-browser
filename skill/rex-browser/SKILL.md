@@ -47,6 +47,17 @@ rex-browser-do ask "Sign in to GitHub"
 It opens on their device and returns once they tap **Done**, which can take long: run it in the background. If it was cut off, run `ask` without a message to wait again.
 Then look at the page to see whether it worked. If they couldn't do it, the command fails: ask them why, don't send it again.
 
+**Several sites to sign in to: open them all first, then ask once.** They see a button for each tab and tap Done once, instead of waiting for you between them:
+
+```bash
+rex-browser-do open https://one.example
+rex-browser-do open https://two.example --new
+rex-browser-do open https://three.example --new
+rex-browser-do ask "Sign in to all three: one, two and three"
+```
+
+Afterwards check each one with `tab NUMBER` and `look`. Do the same with anything else you know you will need: ask for it together, at the start.
+
 - In Rex, `ask` also marks your terminal as waiting, so they get a notification.
 - A message that starts with `[from the browser]` is from your user, who typed it on the page while watching your tab. If it says they point at something, run `rex-browser-do pointed`: it names the thing, with a number for `click`, `type` and `shot`. If they dragged a box over an area, it lists what is inside and the path of a picture of it. Open the picture when the list doesn't settle what they mean.
 - Always ask for sign-ins, passwords, codes, passkeys, payments and "are you human" checks. Never type a password or a code yourself, and never ask for one in chat.

@@ -24,6 +24,9 @@ rex-browser-do close
 At `ask`, the page opens on your device with a bar that says what the agent needs. Sign in, tap **Done**, and it carries on. If you
 can't, tap **Can't do it**, and it is told so. If several agents ask, they take turns.
 
+An agent that needs several sites can open them all and ask once. You then get a button for each site next to its message, and tap **Done** when
+you have been through them.
+
 The page opens where it is open already, else on the device you used last, else on the one that connected to Rex last. It shows on
 one device at a time.
 

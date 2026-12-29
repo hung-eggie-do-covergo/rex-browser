@@ -43,6 +43,7 @@
   .mirroring ~ #talk { display: none }
   @keyframes turn { to { --turn: 360deg } }
   @media (prefers-reduced-motion: reduce) { #strap #mirror { animation: none } }
+  #sites { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none } #strap #sites button { flex: none; background: var(--over) } #strap #sites [aria-current=true] { color: var(--ink); font-weight: 600; outline: 2px solid var(--blue); outline-offset: -2px }
   #strap p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--soft) } #wish { color: var(--ink) }
   .main, .other { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 16px; border-radius: 6px; white-space: nowrap } .main { background: var(--blue); color: #fff; font-weight: 600 } .other { background: var(--over) }
   .main svg, .other svg { width: 16px; height: 16px; stroke-width: 2 }
@@ -161,7 +162,7 @@
   <button class="key" id="tabs" aria-label="Tabs"><span id="count">1</span></button>
   <button class="key" id="more" aria-label="More"><svg viewBox="0 0 24 24"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3"/></svg></button>
 </nav>
-<section id="strap" aria-live="polite"><span id="whose"></span><p><span id="who"></span> <span id="wish"></span></p><button class="other" id="steps" hidden><svg><use href="#i-list"/></svg><span></span></button><button class="other" id="mirror" hidden>Show the Mac's screen</button><button class="other" id="talk"><svg><use href="#i-chat"/></svg>Talk</button><button class="other" id="refuse"><svg><use href="#i-cross"/></svg>Can't do it</button><button class="main" id="done"><span id="mark"></span><span id="finish"></span></button></section>
+<section id="strap" aria-live="polite"><span id="whose"></span><p><span id="who"></span> <span id="wish"></span></p><span id="sites"></span><button class="other" id="steps" hidden><svg><use href="#i-list"/></svg><span></span></button><button class="other" id="mirror" hidden>Show the Mac's screen</button><button class="other" id="talk"><svg><use href="#i-chat"/></svg>Talk</button><button class="other" id="refuse"><svg><use href="#i-cross"/></svg>Can't do it</button><button class="main" id="done"><span id="mark"></span><span id="finish"></span></button></section>
 <main><canvas></canvas><textarea id="keys" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type here"></textarea>
   <div id="hand"><img alt=""><div></div></div>
   <div id="aim" hidden></div>
@@ -599,6 +600,8 @@ async function state(message) {
     $('count').textContent = message.tabs
     $('tabs').classList.toggle('asking', message.asking > (message.agent?.message ? 1 : 0))
     document.title = message.agent?.message ? `(!) ${message.agent.message}` : 'rex-browser'
+    $('sites').replaceChildren(...message.sites.length > 1 ? message.sites.map(({ id, site, shown }) =>
+      Object.assign(document.createElement('button'), { textContent: site, ariaCurrent: shown, onclick: () => { keys.blur(); send({ type: 'tab', id }) } })) : [])
     strap(message.agent && { ...message.agent, recording: message.recording === true })
     $('more').classList.toggle('recording', !!message.recording)
     $('film').lastChild.textContent = message.recording === 'mine' ? 'Stop recording' : 'Record this tab'
