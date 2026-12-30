@@ -23,7 +23,7 @@ For agents. `open`, `show` and `check` start the browser if it isn't running.
 
 | Command | |
 | --- | --- |
-| `look [TEXT]` | The page as text, with a `[number]` for each thing that can be used. With TEXT, only the lines that have it. Cut at 16,000 characters. |
+| `look [TEXT]` | The page as text, with a `[number]` for each thing that can be used. An open dialog comes first. With TEXT, only the lines that have it. Cut at 16,000 characters. |
 | `shot [NUMBER]` | Saves a picture of what is on the screen, or of only that thing, and prints its path, size and cost in tokens. At most 800 pixels. If nothing changed since the last one, it says so. |
 | `shot --large` | Up to 1568 pixels. |
 | `shot --page` | The whole page, up to 10,000 pixels down. |
