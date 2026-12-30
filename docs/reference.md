@@ -39,14 +39,14 @@ For agents. `open`, `show` and `check` start the browser if it isn't running.
 | `click NAME [--accept]` | The same for the one thing with exactly that name, such as `click "Save draft"`. Finds it on the page as it is now. If several have the name, or none, it clicks nothing and lists what comes close, with numbers. |
 | `click X Y` | Clicks a place in the last `shot`. |
 | `drag X Y X2 Y2` | Drags from one place in the last `shot` to another. |
-| `type NUMBER TEXT [--enter]` | Replaces what is in a field, or chooses in a list. `--enter` presses Enter after it. |
-| `type TEXT [--enter]` | Types where the cursor is. |
+| `type NUMBER TEXT [--enter]` | Replaces what is in a field, or chooses in a list. `--enter` presses Enter after it. A name works too, in quotes, as with `click`. |
+| `type TEXT [--enter]` | Types where the cursor is. Several words need quotes. |
 | `upload NUMBER FILE...` | Gives the page files from this Mac. The number is of the button or field that asks for them. |
 | `download NUMBER [--to FILE] [--seconds N]` | Clicks what gives a file, waits until all of it is there, and prints its path, size and type, never what is in it. No window opens. Only you can read the file. It never replaces one that is there. `--seconds` is how long it may take to begin, 20 by default. A name works too, as with `click`. |
 | `key NAME` | Such as `Enter`, `Tab`, `Escape`, `ArrowDown` or `Shift+Tab`. |
 | `scroll [up\|down] [PIXELS]` | Down by most of a screen, unless you say otherwise. |
 
-Numbers come from the last `look`. After the page changes, look again, or click by name.
+Numbers come from the last `look`. After the page changes, look again, or use names.
 
 ### Recording
 

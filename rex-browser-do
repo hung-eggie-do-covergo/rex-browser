@@ -19,8 +19,8 @@ const usage = `Usage: rex-browser-do COMMAND
   click NAME                  the same by its name, as the page is now, so without a new look
   click X Y                   click a place in the last shot
   drag X Y X2 Y2              drag from one place in the last shot to another
-  type NUMBER TEXT [--enter]  replace what is in a field, or choose in a list
-  type TEXT                   type where the cursor is
+  type NUMBER TEXT [--enter]  replace what is in a field, or choose in a list. Its name works too: type "First name" Ann
+  type "TEXT"                 type where the cursor is
   upload NUMBER FILE...       give it files from this Mac. NUMBER is the button or field that asks for them
   download NUMBER [--to FILE] click what gives a file, wait for all of it, and print its path, size and type
            [--seconds N]      how long it may take to begin, 20 unless you say otherwise
