@@ -30,6 +30,7 @@ const usage = `Usage: rex-browser-do COMMAND
        [--large] [--page]     with more detail, or the whole page. --to FILE says where
   record start                film your tab
   record stop [--to FILE]     a video for people, and one cheap picture of the steps for you [--frames N]
+  record stop --ask           a person looks at it in rex-dailies, and you get their notes. Can take long
   record at SECONDS           one moment of it, larger
   wait TEXT [--seconds N]     until TEXT is on the page or in its address
   pointed                     what your user points at on the page, a thing or an area

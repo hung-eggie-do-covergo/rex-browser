@@ -2,7 +2,7 @@
 
 [The first sign-in](#the-first-sign-in) · [Use the page](#use-the-page) · [Share it with an agent](#share-it-with-an-agent) ·
 [Talk and Point](#talk-and-point) · [Alerts](#alerts) · [Pictures and recordings](#pictures-and-recordings) · [Extensions](#extensions) ·
-[With tldp](#with-tldp) · [When it closes](#when-it-closes) · [The Mac's whole screen](#the-macs-whole-screen) · [Safety](#safety) · [What doesn't work](#what-doesnt-work) ·
+[With tldp](#with-tldp) · [With rex-recorder and rex-dailies](#with-rex-recorder-and-rex-dailies) · [When it closes](#when-it-closes) · [The Mac's whole screen](#the-macs-whole-screen) · [Safety](#safety) · [What doesn't work](#what-doesnt-work) ·
 [When something is wrong](#when-something-is-wrong)
 
 [Install](install.md) comes first. [The reference](reference.md) lists every command, and [how it works](design.md) explains the design.
@@ -28,7 +28,7 @@ An agent that needs several sites can open them all and ask once. You then get a
 you have been through them.
 
 The page opens where it is open already, else on the device you used last, else on the one that connected to Rex last. It shows on
-one device at a time.
+one device at a time. `show` opens it on the device where you use the agent's terminal, when Rex can tell which one that is.
 
 You can also open a page yourself. `iPad` is the device's name in `rex client ls`:
 
@@ -111,6 +111,22 @@ tldp prove NAME live 'rex-browser-do check https://example.com/pricing "New plan
 
 `check` opens the page signed in, in a tab of its own, and closes it again.
 
+## With rex-recorder and rex-dailies
+
+[rex-recorder](https://github.com/hung-eggie-do-covergo/rex-recorder) asks you to say a line, and [rex-dailies](https://github.com/hung-eggie-do-covergo/rex-dailies) shows you a draft video and brings back your notes.
+Both open pages on your device too. If you have them:
+
+- **They take turns.** A page opens by itself only when you did nothing in another one for a minute, and the one that has waited longest goes
+  first. Meanwhile the row at the top says what else is waiting. Tap that to go there.
+- **They are tabs here**, next to the websites. Switching away and back loses nothing. While you record, nothing takes the page away.
+- **Their pages run on your device**, not in the Mac's Chrome, as they need its sound and microphone.
+
+An agent can also have you look at a recording of its tab in rex-dailies. It gets your notes, each with the step it is about:
+
+```sh
+rex-browser-do record stop --ask
+```
+
 ## When it closes
 
 The browser starts by itself when an agent needs it, and cleans up after itself:
@@ -156,7 +172,7 @@ It is the Mac's own Screen Sharing, so turn that on first, in **System Settings 
 - **The link holds a secret** that changes every run. Whoever has the link and can reach the port controls that Chrome and can tell your
   agent what to do, so don't share it.
 - **It doesn't log or save** what you type or the pictures, except screenshots and recordings that you or an agent make. Those are deleted
-  when it closes, unless they were saved somewhere. Chrome's own password saving is off.
+  when it closes, unless they were saved somewhere. A recording that you were asked to look at with `record stop --ask` is kept for 30 days. Chrome's own password saving is off.
 
 This guards against mistakes, not against a malicious program: anything running as you on the Mac can get around it. [How it works](design.md#security)
 has the details.

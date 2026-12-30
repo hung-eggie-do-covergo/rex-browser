@@ -71,6 +71,7 @@ rex-browser-do click 9
 - **You can use its tab while it works.** **Pause** makes it wait.
 - **Talk** to the agent from the page, or **Point** at something and say what is wrong with it.
 - **Get told** when it needs you, by a notification from Rex on a Mac. On an iPad, Rex only marks the tab for now.
+- **Files:** it can upload them from the Mac, and download them without a window for you to click away.
 - **Screenshots and recordings** cost the agent few tokens, and give you a video.
 - **Extensions** from the Chrome Web Store work, such as Bitwarden.
 - **It has a Chrome profile of its own.** Your everyday one is never opened, and only this Mac can reach the page, except through Rex.
@@ -92,6 +93,16 @@ in a terminal. Look there first if that is what you want.
 ## License
 
 [Apache-2.0](LICENSE), except [noVNC](https://github.com/novnc/noVNC) in `lib/novnc.js`, which is MPL-2.0 with parts under MIT and BSD. Not affiliated with Superlogical, Anthropic, Google or Bitwarden.
+
+## Better together
+
+Three tools for the moments when an agent needs you. Each works alone. Together they take turns, so no page opens over what you are doing.
+
+- **rex-browser:** a browser you and your agents share. The other two are tabs in it.
+- **[rex-recorder](https://github.com/hung-eggie-do-covergo/rex-recorder):** your voice, whenever an agent needs it.
+- **[rex-dailies](https://github.com/hung-eggie-do-covergo/rex-dailies):** watch a draft video, point at the frame, and your agent gets the note.
+
+[More about the three together](docs/guide.md#with-rex-recorder-and-rex-dailies).
 
 ## Better with tl;dp
 

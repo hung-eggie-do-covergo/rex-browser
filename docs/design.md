@@ -1,7 +1,7 @@
 # How rex-browser works
 
 [In short](#in-short) · [The picture](#the-picture) · [Agents](#agents) · [Sharing a tab](#sharing-a-tab) · [What Rex does](#what-rex-does) ·
-[Extensions](#extensions) · [Closing](#closing) · [Security](#security) · [The built file](#the-built-file) · [The code](#the-code)
+[Other tools](#other-tools) · [Extensions](#extensions) · [Closing](#closing) · [Security](#security) · [The built file](#the-built-file) · [The code](#the-code)
 
 ## In short
 
@@ -61,6 +61,14 @@ rex-browser only uses Rex's own command line:
 
 Rex can only show a terminal in a pane for now, not a web page. So the page opens over Rex rather than beside the terminal.
 
+## Other tools
+
+rex-recorder and rex-dailies open pages on the same device. Each tool writes a small file for each of its requests in one shared folder and
+reads those of the others. There is no server between them, so each also works alone. A file that isn't written again for a minute counts as gone.
+
+Their pages are tabs, in frames that run on the device, because the microphone and sound are there. Rex brings only one port to the device, so
+rex-browser passes these pages on under its own address.
+
 ## Extensions
 
 Chrome asks before it adds an extension, in a window that would never show on your device. So the store's button calls rex-browser instead. It
@@ -94,6 +102,10 @@ you on the Mac.
 - **The whole screen** opens only when a person taps for it: from the menu, or when an agent asks with `--screen`. It opens from the page that already has it open, and needs the Mac's own name and
   password. rex-browser passes the bytes on without keeping them. Agents get no command for it. If the agent has a page open, Chrome restarts without the
   pipe on the same profile, so for that time nothing controls it. **Done** restarts it with the pipe.
+- **Pages of the other tools** share an address with the page that controls the browser. So only the scripts they were made with may run in them,
+  and only the few addresses they need are passed on.
+- **Downloads** are off, except while an agent's `download` runs. What another tab starts meanwhile is stopped. The file is saved for your user only,
+  and never replaces one.
 - **DevTools** goes over a pipe that only rex-browser holds. `--devtools` opens a port as well, and the terminal version always does.
 - **Bot checks** can tell that a program controls this Chrome. rex-browser doesn't disguise it.
 
@@ -116,6 +128,7 @@ GitHub builds it on every push, and opens a page with it as a check. A tag such 
 | `lib/look.mjs` | What runs inside a website to read and point |
 | `lib/chrome.mjs`, `lib/keys.mjs`, `lib/socket.mjs` | Starting Chrome, its key events, the WebSocket |
 | `lib/mirror.mjs`, `lib/screen.html`, `lib/novnc.js` | The Mac's whole screen: a relay to its Screen Sharing, the page for it, and [noVNC](https://github.com/novnc/noVNC) in one file |
+| `lib/queue.mjs`, `lib/tools.mjs` | Taking turns with rex-recorder and rex-dailies, and their pages as tabs |
 | `lib/capture.mjs` | Recordings |
 | `lib/extensions.mjs` | Adding, updating and removing extensions |
 | `lib/rex.mjs`, `lib/tldp.mjs` | Rex and tldp |

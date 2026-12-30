@@ -54,6 +54,7 @@ Numbers come from the last `look`. After the page changes, look again, or use na
 | --- | --- |
 | `record start` | Films the agent's tab, for 5 minutes at most. |
 | `record stop [--frames N]` | Ends it. Gives a video for people, the steps as text, and one picture of up to 6 moments, or N, at most 12. |
+| `record stop --ask [--to FILE] [--on DEVICE]` | Ends it, and has a person look at it in rex-dailies, which has to be installed. Prints their notes as JSON, each with the step it is about. If it was cut off, run it again. |
 | `record at SECONDS` | One moment of it, larger. |
 
 ### People
@@ -63,7 +64,7 @@ Numbers come from the last `look`. After the page changes, look again, or use na
 | `ask MESSAGE [--on DEVICE]` | Opens the tab on a person's device and waits until they tap Done. Fails if they tap Can't do it. |
 | `ask MESSAGE --screen` | The same, and lets them open this Mac's whole screen, with this browser as a normal window on the agent's page. Works without a tab too. Needs Screen Sharing to be on. |
 | `ask` | Waits for them again, after an `ask` that was cut off. |
-| `show [URL] [--on DEVICE]` | Opens the browser on a device, on the agent's tab if it has one, or on a new tab with URL. |
+| `show [URL] [--on DEVICE]` | Opens the browser on the device where the person uses this terminal, or on the one you name. On the agent's tab if it has one, or on a new tab with URL. |
 | `quit` | Closes the browser for everyone. |
 
 ### Checks
@@ -78,7 +79,7 @@ Numbers come from the last `look`. After the page changes, look again, or use na
 | --- | --- |
 | `--as NAME` | Be another agent, with tabs of its own. For subagents that share a terminal. |
 | `--on DEVICE` | A part of the device's name in `rex client ls`. |
-| `--to FILE` | Where `shot` or `record stop` saves. Otherwise it is deleted when the browser closes. |
+| `--to FILE` | Where `shot`, `record stop` or `download` saves. Otherwise it is deleted when the browser closes. |
 | `--review TEXT` | With `shot` or `record stop`: also puts it in the tldp pane, for a person to look at. |
 | `--profile DIR` | Use the Chrome profile in DIR. |
 | `--help` | The short version of this page. |
@@ -132,7 +133,9 @@ rex-browser [--stats] [--profile DIR] [URL]
 | `~/Library/Application Support/rex-browser/profile` | The Chrome profile: logins, cookies and settings |
 | `Added Extensions` in it | The extensions you added |
 | `agents.sock` in it | How `rex-browser-do` reaches the browser |
-| `rex-browser-…` in the system's temporary folder | Screenshots and recordings, until the browser closes |
+| `recordings` in it | What a person was asked to look at with `record stop --ask`, for 30 days |
+| `~/Library/Application Support/rex-waiting` | What waits for a person, shared with rex-recorder and rex-dailies: a title, the agent's name and times |
+| `rex-browser-…` in the system's temporary folder | Screenshots, recordings and downloads, until the browser closes |
 
 It uses port 47392 on this Mac only, or a random one if that is taken.
 

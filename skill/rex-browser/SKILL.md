@@ -1,6 +1,6 @@
 ---
 name: rex-browser
-description: Use a web browser from the command line, and have a person sign in on their iPad or laptop when a page needs it. Use for any task on a website, before other browser tools, also when it needs a login, a passkey, a one-time code, a CAPTCHA or a file upload, or when somebody asks for "rex-browser".
+description: Use a web browser from the command line, and have a person sign in on their iPad or laptop when a page needs it. Use for any task on a website, before other browser tools, also when it needs a login, a passkey, a one-time code, a CAPTCHA, or a file to upload or download, or when somebody asks for "rex-browser".
 ---
 
 # rex-browser
@@ -29,6 +29,7 @@ Run `rex-browser-do --help` for the rest. Numbers come from your last `look`, so
 
 To show or check several steps, `record start`, do them, then `record stop`. You get the steps as text, one picture of up to 6 moments
 (`--frames N`), and a video. Read the picture, not the video: that is for people. `record at 3.5` shows one moment larger.
+When your user has rex-dailies, `record stop --ask` has them look at the video and gives you their notes. Run it in the background.
 Add `--to FILE` to keep a shot or video, since the others are deleted when the browser closes.
 
 Give each subagent a name with `--as NAME`, or it shares your tabs.
