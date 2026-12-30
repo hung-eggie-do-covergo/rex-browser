@@ -94,15 +94,22 @@ in a terminal. Look there first if that is what you want.
 
 [Apache-2.0](LICENSE), except [noVNC](https://github.com/novnc/noVNC) in `lib/novnc.js`, which is MPL-2.0 with parts under MIT and BSD. Not affiliated with Superlogical, Anthropic, Google or Bitwarden.
 
-## Better together
+## Better with rex-recorder and rex-dailies
 
-Three tools for the moments when an agent needs you. Each works alone. Together they take turns, so no page opens over what you are doing.
+[![Better with rex-recorder and rex-dailies: the page's list of tabs, with a website, a draft video to watch, and a line to record that is waiting](docs/better-with-rex-tools.png)](docs/guide.md#with-rex-recorder-and-rex-dailies)
 
-- **rex-browser:** a browser you and your agents share. The other two are tabs in it.
-- **[rex-recorder](https://github.com/hung-eggie-do-covergo/rex-recorder):** your voice, whenever an agent needs it.
-- **[rex-dailies](https://github.com/hung-eggie-do-covergo/rex-dailies):** watch a draft video, point at the frame, and your agent gets the note.
+<table>
+<tr>
+<td width="50%"><a href="https://github.com/hung-eggie-do-covergo/rex-recorder"><img src="docs/better-with-rex-recorder.png" alt="Better with rex-recorder: a line to say is open as a tab in the page, and the recording runs"></a></td>
+<td width="50%"><a href="https://github.com/hung-eggie-do-covergo/rex-dailies"><img src="docs/better-with-rex-dailies.png" alt="Better with rex-dailies: a draft video is open as a tab in the page, with a note on one spot"></a></td>
+</tr>
+<tr>
+<td><a href="https://github.com/hung-eggie-do-covergo/rex-recorder">rex-recorder</a> gets your voice when an agent needs it.</td>
+<td><a href="https://github.com/hung-eggie-do-covergo/rex-dailies">rex-dailies</a> shows you a draft video, and your agent gets your notes.</td>
+</tr>
+</table>
 
-[More about the three together](docs/guide.md#with-rex-recorder-and-rex-dailies).
+Each works alone. [More about the three together](docs/guide.md#with-rex-recorder-and-rex-dailies).
 
 ## Better with tl;dp
 
