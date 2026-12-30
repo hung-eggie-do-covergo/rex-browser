@@ -18,7 +18,7 @@ rex-browser-do download 8 --to ~/Downloads/codes.tsv   # clicks it and saves wha
 rex-browser-do close             # when you are finished
 ```
 
-Run `rex-browser-do --help` for the rest. Numbers come from your last `look`, so look again after the page changes, or use names. On a long page, use `look TEXT`.
+Run `rex-browser-do --help` for the rest. Numbers come from your last `look`, so look again after the page changes, or use names. On a long page, use `look TEXT`. `look` cuts long fields: `value NUMBER` has all of one.
 
 ## Pictures, cheapest first
 
@@ -26,6 +26,7 @@ Run `rex-browser-do --help` for the rest. Numbers come from your last `look`, so
 2. `shot 7`: a picture of only thing number 7. Often under 100 tokens.
 3. `shot`: what is on the screen, small, about 530 tokens. A place in it works with `click X Y`. Don't read it again if it says nothing changed.
 4. `shot --large` or `--page`: only when the small one can't be read, or for a person.
+   `shot --width 390` and `--dark` show the page at a phone's width and in dark mode.
 
 To show or check several steps, `record start`, do them, then `record stop`. You get the steps as text, one picture of up to 6 moments
 (`--frames N`), and a video. Read the picture, not the video: that is for people. `record at 3.5` shows one moment larger.

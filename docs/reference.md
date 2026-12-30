@@ -24,9 +24,12 @@ For agents. `open`, `show` and `check` start the browser if it isn't running.
 | Command | |
 | --- | --- |
 | `look [TEXT]` | The page as text, with a `[number]` for each thing that can be used. An open dialog comes first. With TEXT, only the lines that have it. Cut at 16,000 characters. |
+| `value NUMBER` | All of what is in a field, line breaks included. `look` shows its first 100 characters. A name works too, as with `click`. Never a password. |
 | `shot [NUMBER]` | Saves a picture of what is on the screen, or of only that thing, and prints its path, size and cost in tokens. At most 800 pixels. If nothing changed since the last one, it says so. |
 | `shot --large` | Up to 1568 pixels. |
 | `shot --page` | The whole page, up to 10,000 pixels down. |
+| `shot --width N` | The page as in a window N pixels wide, such as 390 for a phone. Only the width is a phone's: it still has a mouse and says it is Chrome on a Mac. The tab changes for a moment, and then is as before. |
+| `shot --dark` | The page as with dark mode on, if it has one. |
 | `wait TEXT [--seconds N]` | Waits until TEXT is on the page or in its address, for 20 seconds unless you say otherwise. |
 | `js CODE` | Runs it in the page and prints the result. |
 | `pointed` | What the person points at: a thing with its number, or a picture of an area and what is inside. |

@@ -15,6 +15,7 @@ const usage = `Usage: rex-browser-do COMMAND
 
   open URL [--new]            open a page in your tab, or in one more tab
   look [TEXT]                 what the page says, with a [number] for each thing to use; or only lines with TEXT
+  value NUMBER                all of what is in a field, as look cuts long ones. Its name works too
   click NUMBER [--accept]     click it; --accept says yes if the page asks "are you sure?"
   click NAME                  the same by its name, as the page is now, so without a new look
   click X Y                   click a place in the last shot
@@ -28,6 +29,7 @@ const usage = `Usage: rex-browser-do COMMAND
   scroll [up|down] [PIXELS]
   shot [NUMBER]               save a small picture, or one of just that thing, and print its path and cost
        [--large] [--page]     with more detail, or the whole page. --to FILE says where
+       [--width N] [--dark]   as in a window N wide, 390 for a phone, or as with dark mode on. The tab stays as it is
   record start                film your tab
   record stop [--to FILE]     a video for people, and one cheap picture of the steps for you [--frames N]
   record stop --ask           a person looks at it in rex-dailies, and you get their notes. Can take long
@@ -56,7 +58,7 @@ let args
 try {
   args = parseArgs({
     allowPositionals: true, options: {
-      new: { type: 'boolean' }, large: { type: 'boolean' }, page: { type: 'boolean' }, to: { type: 'string' }, frames: { type: 'string' }, review: { type: 'string' }, accept: { type: 'boolean' }, enter: { type: 'boolean' }, screen: { type: 'boolean' }, ask: { type: 'boolean' }, help: { type: 'boolean' },
+      new: { type: 'boolean' }, large: { type: 'boolean' }, page: { type: 'boolean' }, width: { type: 'string' }, dark: { type: 'boolean' }, to: { type: 'string' }, frames: { type: 'string' }, review: { type: 'string' }, accept: { type: 'boolean' }, enter: { type: 'boolean' }, screen: { type: 'boolean' }, ask: { type: 'boolean' }, help: { type: 'boolean' },
       seconds: { type: 'string' }, on: { type: 'string' }, as: { type: 'string' }, profile: { type: 'string' },
     },
   })
