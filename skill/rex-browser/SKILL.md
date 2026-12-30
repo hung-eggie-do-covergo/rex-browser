@@ -14,6 +14,7 @@ rex-browser-do click 4
 rex-browser-do click "Save draft"   # by its exact name, also after the page changed
 rex-browser-do type 2 "New name" --enter
 rex-browser-do upload 7 ~/Movies/clip.mp4   # 7 is the button that asks for a file
+rex-browser-do download 8 --to ~/Downloads/codes.tsv   # clicks it and saves what comes, without a window
 rex-browser-do close             # when you are finished
 ```
 

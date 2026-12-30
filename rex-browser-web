@@ -1,10 +1,9 @@
 #!/usr/bin/env node
 // The browser as a web page, opened on the device through Rex.
-import { homedir } from 'node:os'
-import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { tellServer } from './lib/agents.mjs'
 import { toUrl } from './lib/bar.mjs'
+import { PROFILE } from './lib/queue.mjs'
 import { openOn } from './lib/rex.mjs'
 import { runWeb } from './lib/web.mjs'
 
@@ -23,7 +22,7 @@ try {
 if (values.help) { console.error(usage); process.exit(0) }
 const url = toUrl(positionals[0] ?? 'about:blank')
 if (!url) { console.error('Not a web address.'); process.exit(2) }
-const profile = values.profile ?? join(homedir(), 'Library/Application Support/rex-browser/profile')
+const profile = values.profile ?? PROFILE
 // One that an agent started may be running: then this only shows it.
 const running = await tellServer(profile, { command: 'show', words: positionals.slice(0, 1), options: { on: values.client } }).catch(() => {})
 if (running) { console.log(running.ok ?? running.error); process.exit(running.ok ? 0 : 1) }

@@ -29,12 +29,13 @@
   #extensions { display: contents }
   #address { flex: 1; min-width: 0; height: 34px; margin: 0 6px; border-radius: 6px; background: var(--field) }
   #site, #go { box-sizing: border-box; width: 100%; height: 100%; border: 0; border-radius: 6px; background: none; padding: 0 12px; overflow: hidden; white-space: nowrap }
-  #site { justify-content: center; display: flex; align-items: center; gap: 7px } #safe svg { width: 15px; height: 15px; color: var(--soft) } .unsafe #safe svg { color: inherit }
+  #site { justify-content: center; display: flex; align-items: center; gap: 7px } #safe svg { width: 15px; height: 15px; color: var(--soft) } #safe img { display: block; width: 18px; height: 18px } .unsafe #safe svg { color: inherit }
   #site.unsafe { color: light-dark(#c5221f, #ff8a80) } #go { user-select: text; -webkit-user-select: text; font-size: 16px }
   @media not all and (pointer: coarse) { #keyboard { display: none } }
 
   #strap { display: none; align-items: center; gap: 4px; padding: 0 8px 5px 18px; background: var(--bar); border-bottom: 1px solid var(--line) }
   #strap.down { display: flex } nav:has(+ #strap.down) { border-bottom-color: transparent }
+  #strap.alone > :not(#also) { display: none } #strap #also { flex: 0 1 auto; min-width: 0; max-width: 40%; margin-left: auto } #also span { overflow: hidden; text-overflow: ellipsis }
   #whose { color: var(--blue); margin-right: 6px }
   #strap button { min-height: 28px; padding: 0 12px; font-size: 13px } #strap .other { background: none; color: var(--soft) }
   /* Rex's colours run around it until it is tapped, as an agent only asks for the screen when nothing else will do. */
@@ -88,7 +89,9 @@
   #panel #post { color: #1a1a1c; background: #ececee; transition: opacity .15s } #words:placeholder-shown + #post { opacity: .25 }
   @media (pointer: coarse) { #panel button { min-width: 40px; height: 40px } #words { height: 40px; font-size: 16px } }
   #pull { position: absolute; top: 0; left: 50%; translate: -50% 0; display: none; width: 56px; height: 24px; border-radius: 0 0 6px 6px; background: var(--bar); border: 1px solid var(--line); border-top: 0; place-items: center }
-  .bare #pull { display: grid }
+  .bare #pull { display: grid } #pull { z-index: 2 }
+  /* A tab of another tool is in front: what only makes sense for a website is gone. */
+  .tool :is(#back, #reload, #store, #extensions, #keyboard, #snap, #film, #find, #glance, #dress, label:has(#picture), #delay) { display: none } .tool main::after { opacity: 0 } #host small { font-size: inherit; color: var(--soft) }
 
   #tabs { position: relative } #count { display: grid; place-items: center; box-sizing: border-box; min-width: 20px; height: 20px; padding: 0 3px; border: 1.6px solid; border-radius: 5px; font-size: 12px; font-weight: 600 }
   #tabs.asking::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 2px var(--bar) }
@@ -163,7 +166,7 @@
   <button class="key" id="tabs" aria-label="Tabs"><span id="count">1</span></button>
   <button class="key" id="more" aria-label="More"><svg viewBox="0 0 24 24"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3"/></svg></button>
 </nav>
-<section id="strap" aria-live="polite"><span id="whose"></span><p><span id="who"></span> <span id="wish"></span></p><span id="sites"></span><button class="other" id="steps" hidden><svg><use href="#i-list"/></svg><span></span></button><button class="other" id="mirror" hidden>Show the Mac's screen</button><button class="other" id="talk"><svg><use href="#i-chat"/></svg>Talk</button><button class="other" id="refuse"><svg><use href="#i-cross"/></svg>Can't do it</button><button class="main" id="done"><span id="mark"></span><span id="finish"></span></button></section>
+<section id="strap" class="alone" aria-live="polite"><span id="whose"></span><p><span id="who"></span> <span id="wish"></span></p><span id="sites"></span><button class="other" id="steps" hidden><svg><use href="#i-list"/></svg><span></span></button><button class="other" id="mirror" hidden>Show the Mac's screen</button><button class="other" id="talk"><svg><use href="#i-chat"/></svg>Talk</button><button class="other" id="also" hidden><span></span></button><button class="other" id="refuse"><svg><use href="#i-cross"/></svg>Can't do it</button><button class="main" id="done"><span id="mark"></span><span id="finish"></span></button></section>
 <main><canvas></canvas><textarea id="keys" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type here"></textarea>
   <div id="hand"><img alt=""><div></div></div>
   <div id="aim" hidden></div>
@@ -251,13 +254,13 @@ $('dress').onclick = () => { $('menu').hidePopover(); drop($('cursors'), $('more
 let sizing
 new ResizeObserver(() => { clearTimeout(sizing); sizing = setTimeout(size, 120) }).observe(main)
 visualViewport?.addEventListener('resize', () => { document.body.style.height = visualViewport.height + 'px'; scrollTo(0, 0) })
-const awake = () => send({ type: 'awake', yes: !document.hidden })
+const awake = () => send({ type: 'awake', yes: !document.hidden, on: new URLSearchParams(location.hash.slice(1)).get('on') })
 let next, painting = false, tries = 0
 // An iPad cuts the connection whenever it sleeps, so it is made again as soon as somebody looks.
 function connect() {
-  const mine = socket = new WebSocket(location.href.replace(/^http/, 'ws'))
+  const mine = socket = new WebSocket(`ws://${location.host}${location.pathname}`)
   mine.binaryType = 'blob'
-  mine.onopen = () => { tries = 0; next = undefined; size(); awake() }
+  mine.onopen = () => { tries = 0; next = undefined; size(); awake(); if (front) send({ type: 'front', ...front }) }
   mine.onmessage = ({ data }) => {
     if (typeof data === 'string') return state(JSON.parse(data))
     if (next) send({ type: 'painted' })
@@ -265,7 +268,8 @@ function connect() {
     if (!painting) paint()
   }
   mine.onclose = ({ code }) => {
-    if (code === 4000) { $('host').textContent = 'Open somewhere else now'; return }
+    // Rex opens a new tab each time, so this old one goes if it may.
+    if (code === 4000) { $('host').textContent = 'Open somewhere else now'; if (![...tools.values()].some(({ recording }) => recording)) close(); return }
     $('host').textContent = ++tries > 3 ? 'Closed. Open it from Rex again' : 'Connecting…'
     if (!document.hidden) setTimeout(() => { if (mine === socket) connect() }, Math.min(8000, 400 * 2 ** tries))
   }
@@ -382,19 +386,22 @@ const showExtensions = list => $('extensions').replaceChildren(...list.map(({ id
 }))
 const rex = () => Object.assign(new Image(), { src: 'LOGO', alt: '', className: 'rex' })
 $('whose').replaceChildren(rex())
+const toolIcon = app => Object.assign(new Image(), { src: TOOLS[app], alt: '' })
 const showTabs = list => {
   const make = (tag, className, ...inside) => { const element = document.createElement(tag); element.className = className; element.append(...inside); return element }
   const siteIcon = picture => { if (picture) return Object.assign(new Image(), { src: picture, alt: '' }); const holder = make('span', ''); holder.innerHTML = icon('globe'); return holder.firstChild }
-  $('list').replaceChildren(...list.map(({ id, title, site, icon: small, agent, asking, shown, picture }) => {
-    const name = title && title !== 'about:blank' ? title : site === 'about:blank' ? 'New tab' : site
-    const view = make('i', '', ...picture ? [] : [siteIcon(small)]), close = make('button', 'close')
+  const all = [...list.map(one => ({ ...one, shown: one.shown && !front })), ...tabs().map(tool => ({ tool, title: tool.title, site: tool.app, agent: tool.from, asking: tool !== front, shown: tool === front, picture: tool.picture }))]
+  $('list').replaceChildren(...all.map(({ id, title, site, icon: small, agent, asking, shown, picture, tool }) => {
+    const name = title && title !== 'about:blank' ? title : site === 'about:blank' ? 'New tab' : site, sign = () => tool ? toolIcon(tool.app) : siteIcon(small)
+    const view = make('i', '', ...picture ? [] : [sign()]), close = make('button', 'close')
     if (picture) view.style.backgroundImage = `url(data:image/jpeg;base64,${picture})`
-    const open = make('button', 'open', view, make('p', '', siteIcon(small), make('b', '', name), make('small', '', site === 'about:blank' ? 'Empty' : site)))
+    const open = make('button', 'open', view, make('p', '', sign(), make('b', '', name), make('small', '', site === 'about:blank' ? 'Empty' : site)))
     const card = make('div', `tab ${shown ? 'shown' : ''} ${asking ? 'asking' : ''}`, open, close)
-    open.onclick = () => { $('overview').hidePopover(); send({ type: 'tab', id }) }
+    open.onclick = () => { $('overview').hidePopover(); if (tool) return bring(tool); bring(); send({ type: 'tab', id }) }
     close.ariaLabel = `Close ${name}`
     close.innerHTML = icon('cross')
-    close.onclick = () => { card.remove(); send({ type: 'close', id }) }
+    // A tool's request goes on waiting, and the quiet button leads back to it.
+    close.onclick = () => { if (tool?.recording) return; card.remove(); if (!tool) return send({ type: 'close', id }); tool.closed = true; leave(tool) }
     if (agent) card.append(make('div', 'by', rex(), make('span', '', asking ? `${agent} is waiting` : agent)))
     return card
   }))
@@ -432,9 +439,100 @@ const mirrored = yes => {
   $('mirror').textContent = yes ? 'Hide the screen' : "Show the Mac's screen"
 }
 $('mirror').onclick = () => mirrored(!mirror)
+/**
+ * The tabs of other tools: their own pages, running here in a frame, so with sound and the microphone. They stay loaded while another
+ * tab is in front. What waits is also a quiet button, and the main one once a person is done here.
+ */
+const TOOLS = { 'rex-recorder': 'RECORDER', 'rex-dailies': 'DAILIES' }, tools = new Map(), keyOf = ({ app, id }) => `${app}/${id}`
+let waiting = [], front, finished = false, asks = false, agentNow, siteNow
+const tabs = () => [...tools.values()].filter(({ closed, over }) => !closed && !over)
+const others = () => waiting.filter(one => one.app === 'rex-browser' ? front : keyOf(one) !== (front && keyOf(front)) && !tools.get(keyOf(one))?.over)
+const also = () => {
+  const [first, ...more] = others()
+  $('also').hidden = !first
+  if (!first) finished = false
+  $('also').className = finished ? 'main' : 'other'
+  $('also').firstChild.textContent = $('also').title = first ? `${finished ? 'Next' : 'Also waiting'}: ${first.title}${more.length ? ` and ${more.length} more` : ''}` : ''
+  $('strap').classList.toggle('down', !!first || !$('strap').classList.contains('alone'))
+}
+const goTo = one => { finished = false; if (one.app !== 'rex-browser') return bring(tools.get(keyOf(one))); bring(); send({ type: 'mine', id: one.id }) }
+$('also').onclick = () => { keys.blur(); goTo(others()[0]) }
+/** Shows or hides its frame, and tells it, as a video shouldn't play behind another tab. */
+const inform = tool => {
+  if (!tool.frame) return
+  tool.frame.style.visibility = tool === front ? '' : 'hidden'
+  tool.frame.contentWindow?.postMessage({ app: 'rex-browser', type: 'front', on: tool === front }, location.origin)
+}
+/** Puts a tool's tab in front, or without one the website. */
+function bring(tool) {
+  if (tool === front) return
+  if (tool) { keys.blur(); talk(false); mirrored(false); tool.closed = false }
+  if (tool && !tool.frame) {
+    tool.frame = Object.assign(document.createElement('iframe'), { src: `${location.pathname}/${tool.address}`, title: tool.title, allow: 'microphone; autoplay; fullscreen; screen-wake-lock; clipboard-write' })
+    main.append(tool.frame)
+  }
+  const before = front
+  front = tool
+  for (const one of [before, tool]) if (one) inform(one)
+  document.body.classList.toggle('tool', !!tool)
+  tool?.frame.focus()
+  send({ type: 'front', app: tool?.app, id: tool?.id })
+  bar()
+}
+/** Its request is over, or a person closed it. Then what has waited longest comes, or the website again. */
+const leave = tool => {
+  tool.frame?.remove()
+  tool.frame = undefined
+  if (tool !== front) return bar()
+  const [following] = others()
+  if (following && tool.over) goTo(following); else bring()
+}
+const showWaiting = list => {
+  waiting = list
+  for (const one of list) if (Object.hasOwn(TOOLS, one.app)) { const old = tools.get(keyOf(one)); if (old) Object.assign(old, one, { gone: 0 }); else tools.set(keyOf(one), { ...one }) }
+  for (const [key, tool] of tools) if (!list.some(one => keyOf(one) === key)) {
+    if (tool.over || !tool.frame) { tools.delete(key); if (tool === front) leave(tool); continue }
+    // Its server may only be starting again.
+    if (!tool.gone) { tool.gone = Date.now(); setTimeout(() => showWaiting(waiting), 20_500) }
+    else if (Date.now() - tool.gone > 20_000 && !tool.recording) { tool.over = true; tools.delete(key); leave(tool) }
+  }
+  bar()
+  if ($('overview').matches(':popover-open')) send({ type: 'tabs' })
+}
+addEventListener('message', ({ origin, source, data }) => {
+  const tool = origin === location.origin && [...tools.values()].find(({ frame, app, id }) => frame?.contentWindow === source && data?.app === app && data.request === id)
+  if (!tool) return
+  if (data.type === 'ready') inform(tool)
+  if (data.type === 'recording') tool.recording = !!data.on
+  if (data.type === 'picture' && /^data:image\/jpeg;base64,[\w+/]+=*$/.test(data.picture)) tool.picture = data.picture.slice(23)
+  if (data.type === 'done') { tool.over = true; tool.recording = false; leave(tool) }
+})
+/** The toolbar for what is in front. */
+const bar = () => {
+  strap(agentNow)
+  $('count').textContent = (siteNow?.tabs ?? 0) + tabs().length
+  $('tabs').classList.toggle('asking', siteNow?.asking > (!front && agentNow?.message ? 1 : 0) || tabs().some(tool => tool !== front && !tool.frame))
+  document.querySelector('[rel=icon]').href = front ? TOOLS[front.app] : 'LOGO'
+  document.title = front ? front.title : agentNow?.message ? `(!) ${agentNow.message}` : 'rex-browser'
+  if (front) {
+    $('safe').replaceChildren(toolIcon(front.app))
+    $('host').replaceChildren(front.title, Object.assign(document.createElement('small'), { textContent: `  ${front.from}` }))
+    $('site').className = ''
+  } else if (siteNow) {
+    const { secure, site } = siteNow
+    $('safe').innerHTML = icon(secure ? site === 'about:blank' ? 'globe' : 'lock' : 'warn')
+    $('host').textContent = (secure ? '' : 'Not secure: ') + (site === 'about:blank' ? 'Enter an address' : site)
+    $('site').className = secure ? '' : 'unsafe'
+    if (own && !mirror) mirrored(true)
+  }
+}
 const strap = agent => {
+  if (front) agent = undefined
   if (mirror && !agent?.screen) mirrored(false)
-  $('strap').classList.toggle('down', !!agent)
+  $('strap').classList.toggle('alone', !agent)
+  asks = !!agent?.message
+  if (asks) finished = false
+  also()
   document.body.classList.toggle('driven', !!agent && !agent.held)
   held = !!agent?.held
   if (!agent?.terminal && !$('panel').hidden) talk(false)
@@ -450,8 +548,8 @@ const strap = agent => {
   $('finish').textContent = agent.message || agent.own ? 'Done' : held ? 'Resume' : 'Pause'
   $('done').className = held ? 'main' : 'other'
 }
-$('done').onclick = () => { keys.blur(); send(own ? { type: 'screen', yes: false } : held ? { type: 'done', yes: true } : { type: 'take' }) }
-$('refuse').onclick = () => { keys.blur(); send({ type: 'done', yes: false }) }
+$('done').onclick = () => { keys.blur(); finished = asks; send(own ? { type: 'screen', yes: false } : held ? { type: 'done', yes: true } : { type: 'take' }) }
+$('refuse').onclick = () => { keys.blur(); finished = true; send({ type: 'done', yes: false }) }
 
 // The agent's terminal under the page. Typing there goes to the agent, and doesn't take its tab.
 let asking, pointing = false, picked = false, hovering, hoverNext, corner
@@ -583,6 +681,9 @@ async function state(message) {
   if (message.terminal !== undefined) showScreen(message.terminal)
   if (message.pointed) showAim(message.pointed)
   if (message.hovered !== undefined) showHover(message.hovered)
+  if (message.waiting) showWaiting(message.waiting)
+  // Never away from a recording, as its Stop would be gone. What wanted to come is in the quiet button.
+  if (message.show && !front?.recording) bring(tools.get(keyOf(message.show)))
   if (message.steps !== undefined) showSteps(message.steps)
   if (message.said) { $('words').value = ''; point(false) }
   if (message.list) showTabs(message.list)
@@ -594,19 +695,14 @@ async function state(message) {
   if (message.save) Object.assign(document.createElement('a'), { href: `${location.pathname}/saved`, download: message.save }).click()
   if (message.hand) showHand(message.hand)
   if (message.site !== undefined) {
-    $('safe').innerHTML = icon(message.secure ? message.site === 'about:blank' ? 'globe' : 'lock' : 'warn')
-    $('host').textContent = (message.secure ? '' : 'Not secure: ') + (message.site === 'about:blank' ? 'Enter an address' : message.site)
-    $('site').className = message.secure ? '' : 'unsafe'
     address = message.url === 'about:blank' ? '' : message.url
     $('reload').disabled = message.loading
-    $('count').textContent = message.tabs
-    $('tabs').classList.toggle('asking', message.asking > (message.agent?.message ? 1 : 0))
-    document.title = message.agent?.message ? `(!) ${message.agent.message}` : 'rex-browser'
     $('sites').replaceChildren(...message.sites.length > 1 ? message.sites.map(({ id, site, shown }) =>
       Object.assign(document.createElement('button'), { textContent: site, ariaCurrent: shown, onclick: () => { keys.blur(); send({ type: 'tab', id }) } })) : [])
     own = message.own
-    strap(own ? { own, screen: true, held: true, name: '' } : message.agent && { ...message.agent, recording: message.recording === true })
-    if (own && !mirror) mirrored(true)
+    siteNow = message
+    agentNow = own ? { own, screen: true, held: true, name: '' } : message.agent && { ...message.agent, recording: message.recording === true }
+    bar()
     $('more').classList.toggle('recording', !!message.recording)
     $('film').lastChild.textContent = message.recording === 'mine' ? 'Stop recording' : 'Record this tab'
     storeButton(message.store)
@@ -624,7 +720,7 @@ async function state(message) {
 for (const id of ['back', 'reload']) $(id).onclick = () => { touched(); send({ type: id }) }
 let address = ''
 const typing = yes => { $('go').hidden = !yes; $('site').hidden = yes }
-$('site').onclick = () => { typing(true); $('go').value = address; $('go').focus(); $('go').select() }
+$('site').onclick = () => { if (front) return; typing(true); $('go').value = address; $('go').focus(); $('go').select() }
 $('go').onblur = () => typing(false)
 $('go').onkeydown = event => {
   if (event.key === 'Enter' && $('go').value.trim()) send({ type: 'go', url: $('go').value })
@@ -632,7 +728,7 @@ $('go').onkeydown = event => {
 }
 $('keyboard').onclick = () => document.activeElement === keys ? keys.blur() : keys.focus({ preventScroll: true })
 $('tabs').onclick = () => { $('list').replaceChildren(); send({ type: 'tabs' }) }
-$('fresh').onclick = () => { $('overview').hidePopover(); send({ type: 'fresh' }) }
+$('fresh').onclick = () => { $('overview').hidePopover(); bring(); send({ type: 'fresh' }) }
 $('shut').onclick = () => $('overview').hidePopover()
 $('more').onclick = () => drop($('menu'), $('more'))
 $('snap').onclick = () => { $('menu').hidePopover(); send({ type: 'picture' }) }

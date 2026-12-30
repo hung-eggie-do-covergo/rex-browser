@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-import { spawn } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
-import { homedir } from 'node:os'
 import { basename, join, resolve as absolute } from 'node:path'
 import { isSea } from 'node:sea'
 import { fileURLToPath } from 'node:url'
@@ -9,6 +8,7 @@ import { parseArgs } from 'node:util'
 import { tellServer } from './lib/agents.mjs'
 import { openIn } from './lib/chrome.mjs'
 import { blockHere } from './lib/rex.mjs'
+import { PROFILE } from './lib/queue.mjs'
 import { folderOf, over, paneIn, waitFor } from './lib/tldp.mjs'
 
 const usage = `Usage: rex-browser-do COMMAND
@@ -22,6 +22,8 @@ const usage = `Usage: rex-browser-do COMMAND
   type NUMBER TEXT [--enter]  replace what is in a field, or choose in a list
   type TEXT                   type where the cursor is
   upload NUMBER FILE...       give it files from this Mac. NUMBER is the button or field that asks for them
+  download NUMBER [--to FILE] click what gives a file, wait for all of it, and print its path, size and type
+           [--seconds N]      how long it may take to begin, 20 unless you say otherwise
   key NAME                    Enter, Tab, Escape, ArrowDown, Shift+Tab ...
   scroll [up|down] [PIXELS]
   shot [NUMBER]               save a small picture, or one of just that thing, and print its path and cost
@@ -43,7 +45,7 @@ const usage = `Usage: rex-browser-do COMMAND
       [--screen]              and let them open this Mac's whole screen, for what only works there, such as a passkey window
   ask                         wait for them again, after an ask that was cut off
 
-  show [--on DEVICE]          open the browser on a device, on your tab if you have one
+  show [--on DEVICE]          open the browser on the person's device, on your tab if you have one
   quit                        close it for everyone
 
   --as NAME       be another agent, with tabs of its own
@@ -53,12 +55,12 @@ let args
 try {
   args = parseArgs({
     allowPositionals: true, options: {
-      new: { type: 'boolean' }, large: { type: 'boolean' }, page: { type: 'boolean' }, to: { type: 'string' }, frames: { type: 'string' }, review: { type: 'string' }, accept: { type: 'boolean' }, enter: { type: 'boolean' }, screen: { type: 'boolean' }, help: { type: 'boolean' },
+      new: { type: 'boolean' }, large: { type: 'boolean' }, page: { type: 'boolean' }, to: { type: 'string' }, frames: { type: 'string' }, review: { type: 'string' }, accept: { type: 'boolean' }, enter: { type: 'boolean' }, screen: { type: 'boolean' }, ask: { type: 'boolean' }, help: { type: 'boolean' },
       seconds: { type: 'string' }, on: { type: 'string' }, as: { type: 'string' }, profile: { type: 'string' },
     },
   })
 } catch (error) { console.error(error.message); process.exit(2) }
-const { values: { as, profile = join(homedir(), 'Library/Application Support/rex-browser/profile'), help, ...options }, positionals: [command, ...words] } = args, { review } = options
+const { values: { as, profile = PROFILE, help, ...options }, positionals: [command, ...words] } = args, { review } = options
 if (help || !command) { console.error(usage); process.exit(help ? 0 : 2) }
 
 if (options.to) options.to = absolute(options.to)
@@ -83,7 +85,7 @@ const run = (more = message) => tellServer(profile, more, line => console.error(
 /** Sends a command, and starts the browser first if it isn't running. */
 const start = first => run(first).catch(async error => {
   if (!missing(error)) throw error
-  if (!['open', 'show'].includes(first.command) && !options.screen) throw new Error('rex-browser is not open. Start with: open URL')
+  if (!['open', 'show', 'show-tab'].includes(first.command) && !options.screen) throw new Error('rex-browser is not open. Start with: open URL')
   if (openIn(profile)) throw new Error('The terminal version has this profile open. Quit it first.')
   // The built file holds all three commands, and picks one by the name it is started with.
   const file = isSea() ? [] : [fileURLToPath(new URL('rex-browser-web', import.meta.url))]
@@ -107,7 +109,28 @@ const check = async ([url, ...text]) => {
   return found.error ? { error: `"${text.join(' ')}" is not on the page: ${opened.ok}` } : { ok: 'ok' }
 }
 
-const result = await (command === 'check' ? check(words) : start(message)).catch(error => ({ error: error.message }))
+/** Has a person look at the recording, and says which step each of their notes is about. */
+const watched = async () => {
+  if (command !== 'record' || words[0] !== 'stop') throw new Error('--ask goes with: record stop')
+  const watch = (...args) => new Promise((resolve, reject) => {
+    const child = execFile('rex-dailies', args, { maxBuffer: 2 ** 26 }, (error, stdout) => error ? reject(new Error(error.code === 'ENOENT' ? 'This needs rex-dailies, which is not installed here' : "The review didn't work")) : resolve(stdout))
+    if (args[0] === '--help') return
+    child.stderr.pipe(process.stderr)
+    for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, () => { child.kill(); process.exit(1) })
+  })
+  // Before the recording ends, so that nothing is lost without it.
+  await watch('--help')
+  const stopped = await start(message)
+  if (stopped.error) return stopped
+  const { path, steps } = JSON.parse(stopped.ok)
+  // First, as the review can fail or be cut off.
+  console.error([`${path}  If the review is cut off, run this again.`, ...steps.map(({ at, text }) => `  ${at.toFixed(1)}s  ${text}`)].join('\n'))
+  const answer = JSON.parse(await watch(path, ...options.on ? ['--on', options.on] : []))
+  for (const note of answer.notes) note.step = steps.findLast(({ at }) => at <= note.time)?.text
+  return { ...stopped, ok: JSON.stringify(answer) }
+}
+
+const result = await (command === 'check' ? check(words) : options.ask ? watched() : start(message)).catch(error => ({ error: error.message }))
 const mine = result.over?.length || (command === 'ask' && result.error) ? pane ?? paneIn(block) : undefined
 if (mine) for (const id of new Set([...result.over ?? [], ...result.error && options.step ? [options.step] : []])) await over(mine, id)
 if (result.error) { console.error(result.error); process.exit(1) }

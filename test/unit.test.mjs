@@ -3,12 +3,14 @@ import { accept } from '../lib/socket.mjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { crc32, deflateSync } from 'node:zlib'
+import { brief } from '../lib/agents.mjs'
 import { layoutFor } from '../lib/app.mjs'
 import { renderBar, siteOf, toUrl } from '../lib/bar.mjs'
 import { InputParser } from '../lib/input.mjs'
 import { keyEvents, textEvents } from '../lib/keys.mjs'
 import { decode, encodeRows } from '../lib/png.mjs'
 import { Screen } from '../lib/screen.mjs'
+import { isTurn } from '../lib/queue.mjs'
 
 function png(width, height, bpp, filterOf, pixelAt) {
   const stride = width * bpp
@@ -156,4 +158,28 @@ test('a long message from the page arrives whole, also in pieces', async () => {
   for (const part of [message.subarray(0, 9), message.subarray(9, 70_000), message.subarray(70_000)]) socket.emit('data', part)
   // Not equal(): when it fails, working out the difference takes all the memory there is.
   assert.ok(String(await got) === text)
+})
+
+test('queue: the oldest goes first, and never on top of a person', () => {
+  const one = (app, id, since, active = 0, opened = false) => ({ app, id, since, active, opened }), me = one('rex-browser', 'b', 2), now = 1_000_000
+  const turn = (...others) => isTurn([me, ...others], me, now)
+  assert.ok(turn())
+  assert.ok(!turn(one('rex-dailies', 'a', 1)))
+  assert.ok(turn(one('rex-dailies', 'a', 1, 0, true)))
+  assert.ok(turn(one('rex-dailies', 'c', 3)))
+  assert.ok(!turn(one('rex-dailies', 'c', 3, now - 59_000, true)))
+  assert.ok(turn(one('rex-dailies', 'c', 3, now - 60_000, true)))
+  assert.ok(!turn(one('rex-dailies', 'in-use', 0, now, true)))
+  assert.ok(turn(one('rex-browser', 'in-use', 0, now, true)))
+  // At the same time, the lower file name is first.
+  assert.ok(turn(one('rex-dailies', 'a', 2)))
+  assert.ok(!turn(one('rex-browser', 'a', 2)))
+  // One that couldn't open waits for all the others.
+  assert.ok(!isTurn([one('rex-dailies', 'c', 3)], { ...me, opened: true }, now))
+})
+
+test('long queries are cut from the addresses agents see', () => {
+  assert.equal(brief('https://a.example/watch?v=abc#t'), 'https://a.example/watch?v=abc#t')
+  assert.equal(brief(`https://a.example/login?state=${'x'.repeat(100)}`), 'https://a.example/login?…')
+  assert.equal(brief(`https://a.example/#token=${'x'.repeat(100)}`), 'https://a.example/?…')
 })

@@ -42,6 +42,7 @@ For agents. `open`, `show` and `check` start the browser if it isn't running.
 | `type NUMBER TEXT [--enter]` | Replaces what is in a field, or chooses in a list. `--enter` presses Enter after it. |
 | `type TEXT [--enter]` | Types where the cursor is. |
 | `upload NUMBER FILE...` | Gives the page files from this Mac. The number is of the button or field that asks for them. |
+| `download NUMBER [--to FILE] [--seconds N]` | Clicks what gives a file, waits until all of it is there, and prints its path, size and type, never what is in it. No window opens. Only you can read the file. It never replaces one that is there. `--seconds` is how long it may take to begin, 20 by default. A name works too, as with `click`. |
 | `key NAME` | Such as `Enter`, `Tab`, `Escape`, `ArrowDown` or `Shift+Tab`. |
 | `scroll [up\|down] [PIXELS]` | Down by most of a screen, unless you say otherwise. |
 
