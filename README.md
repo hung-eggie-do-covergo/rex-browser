@@ -34,7 +34,7 @@ Chrome on the first Mac. The login stays there, where your agent needs it.
 **It only works with Rex, and it only works because of Rex.** Rex carries the page to your other devices, tells you when an agent
 needs you, and lets you talk to that agent from the page. Sorry, tmux, herdr, Zellij and friends. We still love you.
 
-It is a prototype: one person has used it, on one Mac and one iPad. It isn't made by the people behind Rex, and the dinosaur in the logo is based on theirs.
+It isn't made by the people behind Rex, and the dinosaur in the logo is based on theirs.
 
 ## Install
 
