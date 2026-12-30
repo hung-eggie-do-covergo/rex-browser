@@ -38,6 +38,7 @@ For agents. `open`, `show` and `check` start the browser if it isn't running.
 | `click NUMBER [--accept]` | Clicks it. If the page then asks "are you sure?", the answer is no, or yes with `--accept`. |
 | `click NAME [--accept]` | The same for the one thing with exactly that name, such as `click "Save draft"`. Finds it on the page as it is now. If several have the name, or none, it clicks nothing and lists what comes close, with numbers. |
 | `click X Y` | Clicks a place in the last `shot`. |
+| `drag X Y X2 Y2` | Drags from one place in the last `shot` to another. |
 | `type NUMBER TEXT [--enter]` | Replaces what is in a field, or chooses in a list. `--enter` presses Enter after it. |
 | `type TEXT [--enter]` | Types where the cursor is. |
 | `upload NUMBER FILE...` | Gives the page files from this Mac. The number is of the button or field that asks for them. |

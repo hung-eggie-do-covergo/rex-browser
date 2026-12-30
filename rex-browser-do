@@ -18,6 +18,7 @@ const usage = `Usage: rex-browser-do COMMAND
   click NUMBER [--accept]     click it; --accept says yes if the page asks "are you sure?"
   click NAME                  the same by its name, as the page is now, so without a new look
   click X Y                   click a place in the last shot
+  drag X Y X2 Y2              drag from one place in the last shot to another
   type NUMBER TEXT [--enter]  replace what is in a field, or choose in a list
   type TEXT                   type where the cursor is
   upload NUMBER FILE...       give it files from this Mac. NUMBER is the button or field that asks for them
