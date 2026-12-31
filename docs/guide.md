@@ -115,7 +115,7 @@ You don't have to wait for an agent to offer it. Whenever one works in the tab y
 - **The microphone** keeps your voice, also in a presentation that the agent started.
 - **With a second device,** the button beside it moves your lines there. The page that others see then has only the demo, and captions if you turn them on.
 
-**Stop presenting**, then **Make the film**, gives the agent your steps, lines and voice. With **Just stop** it goes on as before.
+When no step waits any more, the page says so and offers **Make the film** and **Just stop**. **Stop presenting** at the top does the same at any time. **Make the film** gives the agent your steps, lines and voice. With **Just stop** it goes on as before.
 
 ### A film with your voice
 

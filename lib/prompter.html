@@ -25,23 +25,25 @@
 <script>
 const main = document.querySelector('main')
 const $ = id => document.getElementById(id), page = location.pathname
-let told, over = false
+let told, rest, over = false
 STRIP
-const show = ({ lines, at, text, reading, held, asked, captions, hidden, live, over: ended, stage, doing, keeps }) => {
+const show = ({ lines, at, text, reading, held, asked, captions, hidden, live, over: ended, stage, doing, keeps, pausing }) => {
+  rest = pausing
   if (ended) { showStrip(live); return close() }
   showStrip(live)
   $('captions').ariaPressed = captions
   $('captions').textContent = `Captions ${captions ? 'on' : 'off'}`
   document.body.classList.toggle('working', !reading || held)
-  $('where').textContent = asked ? 'The agent asks for something on the other device' : held ? 'Paused' : hidden ? 'Bring the demo to the front on the other device' : `${lines.length ? `${at + 1} of ${lines.length}` : 'You present'}${(text || stage) && !reading ? '  ·  working…' : ''}`
+  $('where').textContent = asked ? 'The agent asks for something on the other device' : held ? 'Paused' : hidden ? 'Bring the demo to the front on the other device' : `${lines.length ? `${at + 1} of ${lines.length}` : 'You present'}${(text || stage) && !reading && !pausing ? '  ·  working…' : ''}`
   $('now').textContent = text || (stage ? '' : 'It starts in a moment.')
   $('line').hidden = $('doing').hidden = !stage
   $('line').placeholder = text && reading ? 'Change your line' : 'What you say here, or leave it empty'
-  $('doing').textContent = doing ? `Next: ${doing}` : ''
+  $('doing').textContent = doing ? `Next: ${doing}` : reading || held ? '' : idleWords(pausing)
   $('mic').hidden = keeps || text === undefined && !stage
   $('later').replaceChildren(...lines.slice(at + 1, at + 4).map(line => Object.assign(document.createElement('li'), { textContent: line })))
-  $('next').disabled = held || !reading && !unsaid()
-  $('pause').textContent = held && !asked ? 'Resume' : 'Pause'
+  $('next').disabled = held || !reading && !unsaid() && !pausing?.steps
+  unsaid.label()
+  $('pause').textContent = held && !asked ? 'Resume' : pausing ? 'Just stop' : 'Pause'
   $('pause').disabled = asked
 }
 const close = () => {
@@ -65,12 +67,13 @@ const tell = async (what, body) => {
   await look()
   if (answer?.status === 400) $('where').textContent = await answer.text()
 }
-const unsaid = writes($('line'), $('next'), () => $('now').textContent, text => { told = undefined; tell('line', text) }, () => { $('next').disabled = true; told = undefined; tell('next') })
+const unsaid = writes($('line'), $('next'), () => $('now').textContent, text => { told = undefined; tell('line', text) }, () => { $('next').disabled = true; told = undefined; tell(rest ? 'film' : 'next') }, () => !!rest?.steps)
 $('line').addEventListener('input', () => { if (unsaid()) $('next').disabled = false; else told = undefined })
 $('mic').onclick = () => { $('mic').hidden = true; told = undefined; tell('voice') }
-$('pause').onclick = () => tell('pause')
+$('pause').onclick = () => tell(rest && $('pause').textContent === 'Just stop' ? 'stop' : 'pause')
 $('captions').onclick = () => tell('captions')
-addEventListener('keydown', event => { if (['ArrowRight', 'PageDown', ' '].includes(event.key) && !['button', 'input'].includes(document.activeElement.localName)) { event.preventDefault(); $('next').click() } })
+// Never the film: a remote's button is easily pressed once too often.
+addEventListener('keydown', event => { if (!rest && ['ArrowRight', 'PageDown', ' '].includes(event.key) && !['button', 'input'].includes(document.activeElement.localName)) { event.preventDefault(); $('next').click() } })
 // Nobody touches it while they speak, so it would go dark.
 const stayOn = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}) }
 document.addEventListener('visibilitychange', stayOn)

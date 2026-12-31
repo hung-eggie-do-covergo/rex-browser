@@ -73,6 +73,7 @@
   #card.high, main:has(#panel:not([hidden])) #card { top: 28px; bottom: auto }
   #card p { margin: 0; min-width: 0; font-size: 19px; line-height: 1.4; text-wrap: pretty; overflow-wrap: anywhere }
   #card.filming p::before { content: 'Filming, without sound. You hear it in the film'; display: block; margin-bottom: 2px; font-size: 14px; color: #ff9f94 }
+  #enough { flex: none; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 14px; pointer-events: auto } #enough:active { background: #ffffff24 } #onward:disabled { opacity: .4 }
   #onward { flex: none; min-width: 44px; min-height: 44px; padding: 0 16px; border-radius: 10px; font-weight: 600; background: #ffffff24; pointer-events: auto } #onward:active { background: #ffffff3d }
   #busy { flex: none; display: flex; gap: 5px } #busy i { width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: .25; animation: busy 1.2s .5s infinite } #busy i:nth-child(2) { animation-delay: .7s } #busy i:nth-child(3) { animation-delay: .9s }
   #doing { font-size: 14px; color: #a1a1a6; overflow-wrap: anywhere } #card .aside { flex: none; width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 10px; pointer-events: auto } #card .aside:active { background: #ffffff24 } #card .aside svg { width: 20px; height: 20px }
@@ -190,7 +191,7 @@
   <div id="hand"><img alt=""><div></div></div>
   <div id="aim" hidden></div>
   <div id="target" hidden></div>
-  <section id="card" hidden><p aria-live="polite"></p><span id="doing"></span><input id="line" aria-label="What you say here" placeholder="What you say here, or leave it empty" autocomplete="off" enterkeyhint="done" maxlength="300"><button id="onward">Next</button><span id="busy" role="img" aria-label="Working"><i></i><i></i><i></i></span><button class="aside" id="mic" aria-label="Keep my voice"><svg><use href="#i-mic"/></svg><span>Keep my voice</span></button><button class="aside" id="beside" aria-label="Move my lines to another device" title="Move my lines to another device"><svg><use href="#i-beside"/></svg></button></section>
+  <section id="card" hidden><p aria-live="polite"></p><span id="doing"></span><input id="line" aria-label="What you say here" placeholder="What you say here, or leave it empty" autocomplete="off" enterkeyhint="done" maxlength="300"><button id="onward">Next</button><button id="enough">Just stop</button><span id="busy" role="img" aria-label="Working"><i></i><i></i><i></i></span><button class="aside" id="mic" aria-label="Keep my voice"><svg><use href="#i-mic"/></svg><span>Keep my voice</span></button><button class="aside" id="beside" aria-label="Move my lines to another device" title="Move my lines to another device"><svg><use href="#i-beside"/></svg></button></section>
   <section id="panel" hidden><header><h2></h2><button id="goTo" aria-label="Open its terminal in Rex" title="Open its terminal in Rex"><svg><use href="#i-out"/></svg></button><button id="hush" aria-label="Close"><svg><use href="#i-cross"/></svg></button></header>
     <div id="screen"></div>
     <form><div id="tip" aria-hidden="true"><svg><use href="#i-finger"/></svg><span>Point at something on the page</span></div><button type="button" id="point" aria-label="Point at something" title="Point at something"><svg><use href="#i-aim"/></svg><span></span></button><input id="words" aria-label="Message to the agent" placeholder=" " autocomplete="off" enterkeyhint="send"><button id="post" aria-label="Send"><svg><use href="#i-up"/></svg></button></form></section>
@@ -456,12 +457,14 @@ const showCard = agent => {
   $('card').classList.toggle('stage', !!card.stage)
   $('line').hidden = $('doing').hidden = !card.stage
   $('line').placeholder = card.text && card.reading ? 'Change your line' : 'What you say here, or leave it empty'
-  $('doing').textContent = agent.held ? 'Paused' : card.doing ? `Next: ${card.doing}` : card.reading ? '' : 'The agent works on its next step'
+  $('doing').textContent = agent.held ? 'Paused' : card.doing ? `Next: ${card.doing}` : card.reading ? '' : idleWords(agent.pausing)
   $('mic').hidden = $('beside').hidden = !!card.presented || !!card.filming || card.film !== undefined || !!agent.keeps
   $('onward').hidden = !card.stage && !card.reading || agent.held || card.presented || card.filming
   $('card').classList.toggle('filming', !!card.filming)
-  $('onward').disabled = !card.reading && !unsaid()
-  $('busy').hidden = card.reading || agent.held
+  $('onward').disabled = !card.reading && !unsaid() && !agent.pausing?.steps
+  unsaid.label()
+  $('enough').hidden = !agent.pausing || agent.held || !!card.presented
+  $('busy').hidden = card.reading || agent.held || !!agent.pausing
   // Captions can be turned on and off while the same words are there.
   if (card.text !== undefined && $('card').firstChild.textContent !== card.text) $('card').firstChild.textContent = card.text
   if (cardNow === card.id) return
@@ -476,7 +479,8 @@ const showCard = agent => {
   $('hand').style.opacity = 1
   $('hand').style.transform = `translate(${x}px, ${y}px)`
 }
-const unsaid = writes($('line'), $('onward'), () => $('card').firstChild.textContent, text => send({ type: 'line', text }), () => { keys.blur(); send({ type: 'next' }) })
+const unsaid = writes($('line'), $('onward'), () => $('card').firstChild.textContent, text => send({ type: 'line', text }), () => { keys.blur(); send(agentNow?.pausing ? { type: 'present', stop: true, film: true } : { type: 'next' }) }, () => !!agentNow?.pausing?.steps)
+$('enough').onclick = () => send({ type: 'present', stop: true })
 $('line').addEventListener('input', () => { if (unsaid()) $('onward').disabled = false; else strap(agentNow) })
 $('mic').onclick = () => { $('mic').hidden = true; send({ type: 'voice' }) }
 $('beside').onclick = () => send({ type: 'beside' })
