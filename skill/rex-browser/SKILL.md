@@ -67,6 +67,8 @@ When they want a narrated demo or a video of it. One device is enough. Offer it 
 2. Get their voice. Either they say the lines on their own: `rex-recorder ask --file lines.txt --out takes/`. Or they present now and you keep it: after `show` (and `script`), start
    `rex-browser-do voice --out takes/`, tell them in chat to tap the strip to turn the microphone on, and run the steps. End with `say` without words.
    Run either in the background. Its JSON has a `file` and `speech` for each line. If they said something else, `heard` is your new text. A line with `file: null` wasn't said: ask for it.
+   Read `problems` and `heard` before you film. If the microphone was poor or many words were not understood, say so and offer to record again.
+   Then tell them in chat: "I film it now, that takes about N seconds and is silent. The film with your voice opens after that."
 3. Put them into the script, and film. Start from the same data each time, as the demo changes the app:
 
 ```bash
@@ -81,6 +83,12 @@ rex-browser-do record stop --ask --to demo.mp4
    Change only what they said, film again to the same `demo.mp4`, and they see their old notes beside it.
 
 Keep the script and `takes/` with the project. When the app changes, film again, and only ask for lines that are different.
+
+### When they presented by themselves
+
+They can press **Present** in the page at any time. Each of your steps then waits for their Next, which can take minutes, so a command of yours may be cut off: run it again. Don't try to get around it.
+After it, `[from the browser] Make the film of what I just presented` gives you a JSON file: `url` where it began, `steps` in order (`do` a step of yours, `line` what they said before it, or alone), and `takes`, if they kept their voice.
+Make it a script as above, with the exact commands that you ran for the steps, and leave out what was only you finding your way. Without `takes`, ask whether they want to say the lines, or film it with `say` alone.
 
 ## With a tldp pane
 

@@ -16,25 +16,31 @@
   footer { display: flex; gap: 12px; padding: 14px max(20px, 4vw) max(20px, env(safe-area-inset-bottom)); background: #1a1a1c; border-top: 1px solid #ffffff1a }
   iframe.live { position: static; flex: none; width: 100%; height: 44px; border: 0; border-top: 1px solid #ffffff1a }
   button { min-height: 64px; padding: 0 28px; border: 0; border-radius: 16px; font: 600 20px system-ui; color: #f5f5f7; background: linear-gradient(#48484d, #36363a); box-shadow: inset 0 1px #ffffff2e, 0 4px 14px #0006; touch-action: manipulation }
+  #captions + button { min-height: 44px; padding: 0 18px; border-radius: 99px; font-size: 15px } header div { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end } #doing { margin: 0 0 14px; font-size: 20px; color: #a1a1a6; overflow-wrap: anywhere }
+  #line { box-sizing: border-box; width: 100%; min-height: 56px; margin: 0 0 24px; padding: 0 18px; border: 1px solid #ffffff2e; border-radius: 14px; color: inherit; background: #0004; font: 20px system-ui; -webkit-user-select: text; user-select: text } #line::placeholder { color: #a1a1a6 }
   #next { flex: 1; background: linear-gradient(#2b8df5, #0a6ad6) } button:active { filter: brightness(.85) } button:disabled { opacity: .4 } :focus-visible { outline: 3px solid #fff; outline-offset: 2px }
 </style>
-<main><header><small id="where">Connecting…</small><button id="captions" aria-pressed="false">Captions off</button></header><p id="now" aria-live="polite"></p><ol id="later"></ol></main>
+<main><header><small id="where">Connecting…</small><div><button id="captions" aria-pressed="false">Captions off</button><button id="mic" hidden>Keep my voice</button></div></header><p id="now" aria-live="polite"></p><p id="doing" hidden></p><input id="line" hidden aria-label="What you say here" placeholder="What you say here, or leave it empty" autocomplete="off" enterkeyhint="done" maxlength="300"><ol id="later"></ol></main>
 <footer><button id="pause">Pause</button><button id="next" disabled>Next</button></footer>
 <script>
 const main = document.querySelector('main')
 const $ = id => document.getElementById(id), page = location.pathname
 let told, over = false
 STRIP
-const show = ({ lines, at, text, reading, held, asked, captions, hidden, live, over: ended }) => {
+const show = ({ lines, at, text, reading, held, asked, captions, hidden, live, over: ended, stage, doing, keeps }) => {
   if (ended) { showStrip(live); return close() }
   showStrip(live)
   $('captions').ariaPressed = captions
   $('captions').textContent = `Captions ${captions ? 'on' : 'off'}`
   document.body.classList.toggle('working', !reading || held)
-  $('where').textContent = asked ? 'The agent asks for something on the other device' : held ? 'Paused' : hidden ? 'Bring the demo to the front on the other device' : `${at + 1} of ${lines.length}${text && !reading ? '  ·  working…' : ''}`
-  $('now').textContent = text ?? 'It starts in a moment.'
+  $('where').textContent = asked ? 'The agent asks for something on the other device' : held ? 'Paused' : hidden ? 'Bring the demo to the front on the other device' : `${lines.length ? `${at + 1} of ${lines.length}` : 'You present'}${(text || stage) && !reading ? '  ·  working…' : ''}`
+  $('now').textContent = text || (stage ? '' : 'It starts in a moment.')
+  $('line').hidden = $('doing').hidden = !stage
+  $('line').placeholder = text && reading ? 'Change your line' : 'What you say here, or leave it empty'
+  $('doing').textContent = doing ? `Next: ${doing}` : ''
+  $('mic').hidden = keeps || text === undefined && !stage
   $('later').replaceChildren(...lines.slice(at + 1, at + 4).map(line => Object.assign(document.createElement('li'), { textContent: line })))
-  $('next').disabled = !reading || held
+  $('next').disabled = held || !reading && !unsaid()
   $('pause').textContent = held && !asked ? 'Resume' : 'Pause'
   $('pause').disabled = asked
 }
@@ -43,7 +49,7 @@ const close = () => {
   $('where').textContent = ''
   $('now').textContent = 'The presentation is over.'
   $('later').replaceChildren()
-  document.querySelector('footer').hidden = $('captions').hidden = true
+  document.querySelector('footer').hidden = $('captions').hidden = $('mic').hidden = $('line').hidden = $('doing').hidden = true
 }
 const end = () => { over = true; showStrip(); close() }
 const look = async () => {
@@ -54,11 +60,17 @@ const look = async () => {
     if (text !== told) { told = text; show(JSON.parse(text)) }
   } catch { told = undefined; $('where').textContent = 'Connecting…'; $('next').disabled = true }
 }
-const tell = async what => { await fetch(`${page}/${what}`, { method: 'POST' }).catch(() => {}); await look() }
-$('next').onclick = () => { $('next').disabled = true; told = undefined; tell('next') }
+const tell = async (what, body) => {
+  const answer = await fetch(`${page}/${what}`, { method: 'POST', body }).catch(() => {})
+  await look()
+  if (answer?.status === 400) $('where').textContent = await answer.text()
+}
+const unsaid = writes($('line'), $('next'), () => $('now').textContent, text => { told = undefined; tell('line', text) }, () => { $('next').disabled = true; told = undefined; tell('next') })
+$('line').addEventListener('input', () => { if (unsaid()) $('next').disabled = false; else told = undefined })
+$('mic').onclick = () => { $('mic').hidden = true; told = undefined; tell('voice') }
 $('pause').onclick = () => tell('pause')
 $('captions').onclick = () => tell('captions')
-addEventListener('keydown', event => { if (['ArrowRight', 'PageDown', ' '].includes(event.key) && document.activeElement.localName !== 'button') { event.preventDefault(); $('next').click() } })
+addEventListener('keydown', event => { if (['ArrowRight', 'PageDown', ' '].includes(event.key) && !['button', 'input'].includes(document.activeElement.localName)) { event.preventDefault(); $('next').click() } })
 // Nobody touches it while they speak, so it would go dark.
 const stayOn = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}) }
 document.addEventListener('visibilitychange', stayOn)

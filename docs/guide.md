@@ -106,6 +106,17 @@ rex-browser-do script --on iPad "This order was never paid, so I cancel it." "Th
 If another agent asks you for something meanwhile, its page comes to the front, as always. Go back with the tabs button within a minute, or the
 presentation breaks off.
 
+### Present by yourself
+
+You don't have to wait for an agent to offer it. Whenever one works in the tab you see, press **Present** next to **Pause**:
+
+- **It stops before each step.** The page points at what comes next, such as "Next: Click Approve", and waits for your **Next**.
+- **You write the line for it,** or leave it empty. Change a line of the agent the same way.
+- **The microphone** keeps your voice, also in a presentation that the agent started.
+- **With a second device,** the button beside it moves your lines there. The page that others see then has only the demo, and captions if you turn them on.
+
+**Stop presenting**, then **Make the film**, gives the agent your steps, lines and voice. With **Just stop** it goes on as before.
+
 ### A film with your voice
 
 With [rex-recorder](https://github.com/hung-eggie-do-covergo/rex-recorder), you say the lines and the agent performs the demo to your voice. One device is enough: recording, watching and fixing are tabs in
@@ -115,8 +126,8 @@ the same page, one after the other.
    - **While you present.** A strip under the page keeps your voice. It records nothing until you tap it, and shows a light while it does. Each step waits for your **Next**. With a script on a second
      device, the strip is there, not on the page that others see.
    - **Before the film.** The agent asks for all lines at once.
-2. **The agent films the demo again,** and each step takes as long as your line. You don't have to be there.
-3. **You watch the film** in rex-dailies, if you have it, and leave notes. Say a line again right in a note, if you like.
+2. **The agent films the demo again,** and each step takes as long as your line. The page says that it films, and is silent meanwhile. You don't have to be there.
+3. **You watch the film** in rex-dailies, if you have it, and leave notes. It opens by itself if you stayed on the page. Say a line again right in a note, if you like.
 4. **The agent changes that line or step and films it again.** The rest keeps your voice. It is the same when the app has changed later.
 
 ```sh
