@@ -437,7 +437,8 @@ const showHand = ({ x, y, doing }) => {
 let cardNow
 const showCard = agent => {
   const card = agent?.message ? undefined : agent?.card
-  $('card').hidden = !card
+  // Without words they are on another device, for who presents.
+  $('card').hidden = !card?.text
   if (!card?.box) $('target').hidden = true
   if (!card) { cardNow = undefined; return }
   $('onward').hidden = !card.reading || agent.held

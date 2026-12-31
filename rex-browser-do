@@ -32,6 +32,8 @@ const usage = `Usage: rex-browser-do COMMAND
        [--width N] [--dark]   as in a window N wide, 390 for a phone, or as with dark mode on. The tab stays as it is
   say TEXT [--at THING]       in a presentation: words for who watches, after show. Points at THING, a number or name,
                               and waits until they are read. Without TEXT the words go away
+  script                      whether a second device could show the script to who presents, so whether to ask them
+  script --on DEVICE LINE...  put the lines of your say commands there, away from the page that others see
   record start                film your tab
   record stop [--to FILE]     a video for people, and one cheap picture of the steps for you [--frames N]
   record stop --ask           a person looks at it in rex-dailies, and you get their notes. Can take long

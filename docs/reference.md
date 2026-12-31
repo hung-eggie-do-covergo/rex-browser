@@ -70,6 +70,8 @@ Numbers come from the last `look`. After the page changes, look again, or use na
 | `show [URL] [--on DEVICE]` | Opens the browser on the device where the person uses this terminal, or on the one you name. On the agent's tab if it has one, or on a new tab with URL. |
 | `say TEXT [--at THING]` | In a [presentation](guide.md#a-live-presentation): shows TEXT on a card to who watches the agent's tab, points at THING, and returns once it can be read or they tap Next. THING is a number or a name, as with `click`. At most 300 characters. If nobody watches for a minute, it fails, but while a recording runs it goes on without them. |
 | `say` | Takes the words away. `close` does too, and two minutes without a command. |
+| `script` | Says whether Rex runs on another device than the one with the demo, so whether to ask the person about a script. |
+| `script --on DEVICE LINE...` | Shows these lines on DEVICE, as a [script for who presents](guide.md#present-it-to-others). From then on the words of `say` show only there, and `say` waits for their Next. Up to 100 lines, each in quotes. It ends with `say` without words, or `close`. |
 | `quit` | Closes the browser for everyone. |
 
 ### Checks

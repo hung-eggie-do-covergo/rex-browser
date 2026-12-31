@@ -85,6 +85,21 @@ rex-browser-do say
 - **When a step fails,** the card only says that something didn't go as planned. The agent gets the error, and can go on.
 - **In a recording,** the words are in the list of steps, with their times. The card isn't in the video.
 
+### Present it to others
+
+When you share your screen and do the talking, have the script on a second device that runs Rex, such as an iPad next to your MacBook. The agent
+finds out whether there is one, and asks you.
+
+```sh
+rex-browser-do script                       # which other devices run Rex
+rex-browser-do script --on iPad "This order was never paid, so I cancel it." "The customer gets an email right away."
+```
+
+- **The script** shows the line to say now, and the next three. The words are no longer on the shared page. The cursor and the frame still are.
+- **You set the pace:** the agent goes on when you tap **Next** there, or press Space or → on its keyboard. **Pause** is there too.
+- **It can't control the browser** beyond those two buttons.
+- **Talk and the tabs on the shared page** can still show others what you may not want them to see, so leave those closed.
+
 If another agent asks you for something meanwhile, its page comes to the front, as always. Go back with the tabs button within a minute, or the
 presentation breaks off.
 

@@ -47,6 +47,15 @@ rex-browser-do say "Nothing is sent until somebody approves it." --at "Approve" 
 rex-browser-do wait "Approved" && rex-browser-do say "And that is all." && rex-browser-do say
 ```
 
+**Before you start, run `show`, then `script`.** It says whether your user has a second device with Rex. If so, ask them in chat, once: "Do you present this to others? Then I can put the script on your iPad, and only the demo on this screen."
+If they say yes, give it every line that you will `say`, in the same words, and then run the steps as above. Each `say` waits for their Next, so allow for that:
+
+```bash
+rex-browser-do script --on iPad "The total is wrong, so I correct it." "Nothing is sent until somebody approves it." "And that is all."
+```
+
+If it says there is no second device, don't ask.
+
 One short sentence each. Say why, not only what. `--at` takes a number or name from `look`. `say` without words ends it.
 If a step fails they see a calm line, not the error: find out what happened, say it in a few words, and go on from there.
 

@@ -53,6 +53,9 @@ key. The agent's next command says that you used the tab.
 A presentation is the one time that Pause doesn't make the agent's command fail. The command waits for Resume, or a script would break off in front
 of whoever watches. The words are drawn by the page on the device, like the agent's cursor, so a website can't see or change them.
 
+A page can't tell whether the screen it is on is shared, so a script for who presents isn't hidden there but goes to another device. That page has a
+key of its own, which only reads the script and does Next and Pause.
+
 ## What Rex does
 
 rex-browser only uses Rex's own command line:
@@ -127,6 +130,7 @@ GitHub builds it on every push, and opens a page with it as a check. A tag such 
 | `rex-browser-do`, `rex-browser-web`, `rex-browser` | The three commands |
 | `lib/web.mjs` | The server behind the page: tabs, pictures, taps |
 | `lib/viewer.html` | The page on your device |
+| `lib/prompter.html` | The script of a presentation, on a second device |
 | `lib/agents.mjs` | What agents can do, asking and pausing |
 | `lib/look.mjs` | What runs inside a website to read and point |
 | `lib/chrome.mjs`, `lib/keys.mjs`, `lib/socket.mjs` | Starting Chrome, its key events, the WebSocket |
