@@ -96,8 +96,11 @@ rex-browser-do script --on iPad "This order was never paid, so I cancel it." "Th
 ```
 
 - **The script** shows the line to say now, and the next three. The words are no longer on the shared page. The cursor and the frame still are.
+- **Keep the demo in front** on the shared screen. When it isn't, the script says so, and after a minute the demo stops.
 - **You set the pace:** the agent goes on when you tap **Next** there, or press Space or → on its keyboard. **Pause** is there too.
-- **It can't control the browser** beyond those two buttons.
+- **Captions** at the top of the script shows the line you are at on the shared page too, or takes it away again. Off at first. The next lines
+  never show there.
+- **It can't control the browser** beyond those buttons.
 - **Talk and the tabs on the shared page** can still show others what you may not want them to see, so leave those closed.
 
 If another agent asks you for something meanwhile, its page comes to the front, as always. Go back with the tabs button within a minute, or the

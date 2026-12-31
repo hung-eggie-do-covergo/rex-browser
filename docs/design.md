@@ -54,7 +54,7 @@ A presentation is the one time that Pause doesn't make the agent's command fail.
 of whoever watches. The words are drawn by the page on the device, like the agent's cursor, so a website can't see or change them.
 
 A page can't tell whether the screen it is on is shared, so a script for who presents isn't hidden there but goes to another device. That page has a
-key of its own, which only reads the script and does Next and Pause.
+key of its own, which only reads the script and does Next, Pause and Captions.
 
 ## What Rex does
 

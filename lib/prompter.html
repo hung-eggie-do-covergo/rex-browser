@@ -7,6 +7,8 @@
   [hidden] { display: none !important }
   body { box-sizing: border-box; height: 100dvh; margin: 0; display: flex; flex-direction: column; color: #f5f5f7; background: radial-gradient(120% 80% at 50% 0, #2c2c30, #131315); font: 17px/1.5 system-ui; -webkit-user-select: none; user-select: none }
   main { flex: 1; min-height: 0; overflow: auto; padding: 40px max(28px, 7vw) 20px }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px }
+  #captions { min-height: 44px; padding: 0 18px; border-radius: 99px; font-size: 15px; color: #a1a1a6; white-space: nowrap } #captions[aria-pressed=true] { color: #131315; background: linear-gradient(#fff, #dcdce0) }
   small { font-size: 15px; color: #a1a1a6; font-variant-numeric: tabular-nums }
   #now { margin: 10px 0 36px; font: 600 clamp(28px, 5vw, 52px)/1.3 ui-serif, "New York", Georgia, serif; letter-spacing: -.01em; text-wrap: pretty; overflow-wrap: anywhere; transition: opacity .2s }
   .working #now { opacity: .45 }
@@ -15,14 +17,16 @@
   button { min-height: 64px; padding: 0 28px; border: 0; border-radius: 16px; font: 600 20px system-ui; color: #f5f5f7; background: linear-gradient(#48484d, #36363a); box-shadow: inset 0 1px #ffffff2e, 0 4px 14px #0006; touch-action: manipulation }
   #next { flex: 1; background: linear-gradient(#2b8df5, #0a6ad6) } button:active { filter: brightness(.85) } button:disabled { opacity: .4 } :focus-visible { outline: 3px solid #fff; outline-offset: 2px }
 </style>
-<main><small id="where">Connecting…</small><p id="now" aria-live="polite"></p><ol id="later"></ol></main>
+<main><header><small id="where">Connecting…</small><button id="captions" aria-pressed="false">Captions off</button></header><p id="now" aria-live="polite"></p><ol id="later"></ol></main>
 <footer><button id="pause">Pause</button><button id="next" disabled>Next</button></footer>
 <script>
 const $ = id => document.getElementById(id), page = location.pathname
 let told, over = false
-const show = ({ lines, at, text, reading, held, asked }) => {
+const show = ({ lines, at, text, reading, held, asked, captions, hidden }) => {
+  $('captions').ariaPressed = captions
+  $('captions').textContent = `Captions ${captions ? 'on' : 'off'}`
   document.body.classList.toggle('working', !reading || held)
-  $('where').textContent = asked ? 'The agent asks for something on the other device' : held ? 'Paused' : `${at + 1} of ${lines.length}${text && !reading ? '  ·  working…' : ''}`
+  $('where').textContent = asked ? 'The agent asks for something on the other device' : held ? 'Paused' : hidden ? 'Bring the demo to the front on the other device' : `${at + 1} of ${lines.length}${text && !reading ? '  ·  working…' : ''}`
   $('now').textContent = text ?? 'It starts in a moment.'
   $('later').replaceChildren(...lines.slice(at + 1, at + 4).map(line => Object.assign(document.createElement('li'), { textContent: line })))
   $('next').disabled = !reading || held
@@ -35,7 +39,7 @@ const end = () => {
   $('where').textContent = ''
   $('now').textContent = 'The presentation is over.'
   $('later').replaceChildren()
-  document.querySelector('footer').hidden = true
+  document.querySelector('footer').hidden = $('captions').hidden = true
 }
 const look = async () => {
   try {
@@ -48,6 +52,7 @@ const look = async () => {
 const tell = async what => { await fetch(`${page}/${what}`, { method: 'POST' }).catch(() => {}); await look() }
 $('next').onclick = () => { $('next').disabled = true; told = undefined; tell('next') }
 $('pause').onclick = () => tell('pause')
+$('captions').onclick = () => tell('captions')
 addEventListener('keydown', event => { if (['ArrowRight', 'PageDown', ' '].includes(event.key) && document.activeElement.localName !== 'button') { event.preventDefault(); $('next').click() } })
 // Nobody touches it while they speak, so it would go dark.
 const stayOn = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}) }

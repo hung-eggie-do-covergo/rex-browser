@@ -441,11 +441,12 @@ const showCard = agent => {
   $('card').hidden = !card?.text
   if (!card?.box) $('target').hidden = true
   if (!card) { cardNow = undefined; return }
-  $('onward').hidden = !card.reading || agent.held
+  $('onward').hidden = !card.reading || agent.held || card.presented
   $('busy').hidden = card.reading || agent.held
+  // Captions can be turned on and off while the same words are there.
+  if (card.text && $('card').firstChild.textContent !== card.text) $('card').firstChild.textContent = card.text
   if (cardNow === card.id) return
   cardNow = card.id
-  $('card').firstChild.textContent = card.text
   const { x, y, width, height } = card.box ?? {}
   $('card').classList.toggle('high', !!card.box && y + height / 2 > main.clientHeight * .6)
   if (!card.box) return
