@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFile, spawn } from 'node:child_process'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve as absolute } from 'node:path'
 import { isSea } from 'node:sea'
 import { fileURLToPath } from 'node:url'
@@ -32,6 +32,10 @@ const usage = `Usage: rex-browser-do COMMAND
        [--width N] [--dark]   as in a window N wide, 390 for a phone, or as with dark mode on. The tab stays as it is
   say TEXT [--at THING]       in a presentation: words for who watches, after show. Points at THING, a number or name,
                               and waits until they are read. Without TEXT the words go away
+      [--voice FILE]          lasts as long as this take of somebody's voice, and a recording has it as sound.
+      [--part FROM-TO]        only these seconds of it
+  voice --out FOLDER          keep your user's voice while they present, line by line. Prints the takes as JSON after the last
+                              say, so run it in the background. Needs rex-recorder. --lang vi-VN for another language
   script                      whether a second device could show the script to who presents, so whether to ask them
   script --on DEVICE LINE...  put the lines of your say commands there, away from the page that others see
   record start                film your tab
@@ -63,14 +67,14 @@ try {
   args = parseArgs({
     allowPositionals: true, options: {
       new: { type: 'boolean' }, large: { type: 'boolean' }, page: { type: 'boolean' }, width: { type: 'string' }, dark: { type: 'boolean' }, to: { type: 'string' }, frames: { type: 'string' }, review: { type: 'string' }, accept: { type: 'boolean' }, enter: { type: 'boolean' }, screen: { type: 'boolean' }, ask: { type: 'boolean' }, help: { type: 'boolean' },
-      seconds: { type: 'string' }, at: { type: 'string' }, on: { type: 'string' }, as: { type: 'string' }, profile: { type: 'string' },
+      seconds: { type: 'string' }, at: { type: 'string' }, voice: { type: 'string' }, part: { type: 'string' }, out: { type: 'string' }, lang: { type: 'string' }, on: { type: 'string' }, as: { type: 'string' }, profile: { type: 'string' },
     },
   })
 } catch (error) { console.error(error.message); process.exit(2) }
 const { values: { as, profile = PROFILE, help, ...options }, positionals: [command, ...words] } = args, { review } = options
 if (help || !command) { console.error(usage); process.exit(help ? 0 : 2) }
 
-if (options.to) options.to = absolute(options.to)
+for (const name of ['to', 'voice', 'out']) if (options[name]) options[name] = absolute(options[name])
 if (command === 'upload') words.push(...words.splice(1).map(file => absolute(file)))
 const block = await blockHere(), place = block ?? process.env.CLAUDE_CODE_SESSION_ID ?? process.cwd()
 // For what is started from here, such as tldp.
@@ -116,6 +120,30 @@ const check = async ([url, ...text]) => {
   return found.error ? { error: `"${text.join(' ')}" is not on the page: ${opened.ok}` } : { ok: 'ok' }
 }
 
+/** Runs rex-recorder along with a presentation, and gives its answer. */
+const voices = () => new Promise((resolve, reject) => {
+  if (!options.out) throw new Error('Use: voice --out FOLDER')
+  const child = spawn('rex-recorder', ['live', '--out', options.out, ...options.lang ? ['--lang', options.lang] : []], { stdio: ['ignore', 'pipe', 'inherit'] })
+  let text = '', id
+  child.on('error', error => reject(new Error(error.code === 'ENOENT' ? 'This needs rex-recorder, which is not installed here' : error.message)))
+  // Its end below tells the browser, or each say would wait for a Next from now on.
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, () => child.kill())
+  child.stdout.on('data', async data => {
+    text += data
+    if (id || !text.includes('\n')) return
+    id = JSON.parse(text.slice(0, text.indexOf('\n'))).id
+    const { ok, error } = await run({ ...message, words: [id] }).catch(error => ({ error: error.message }))
+    if (ok) return console.error(ok)
+    child.kill()
+    reject(new Error(error))
+  })
+  child.on('close', async code => {
+    const answer = text.slice(text.indexOf('\n') + 1).trim()
+    if (id) await run({ ...message, words: [] }).catch(() => {})
+    if (code === 0 && answer) resolve({ ok: answer }); else reject(new Error(code === 3 ? 'Nothing was recorded.' : `The recording didn't work${id ? '' : '. Is this rex-recorder too old for it?'}`))
+  })
+})
+
 /** Has a person look at the recording, and says which step each of their notes is about. */
 const watched = async () => {
   if (command !== 'record' || words[0] !== 'stop') throw new Error('--ask goes with: record stop')
@@ -126,18 +154,21 @@ const watched = async () => {
     for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, () => { child.kill(); process.exit(1) })
   })
   // Before the recording ends, so that nothing is lost without it.
-  await watch('--help')
+  const knows = await watch('--help')
   const stopped = await start(message)
   if (stopped.error) return stopped
   const { path, steps } = JSON.parse(stopped.ok)
   // First, as the review can fail or be cut off.
   console.error([`${path}  If the review is cut off, run this again.`, ...steps.map(({ at, text }) => `  ${at.toFixed(1)}s  ${text}`)].join('\n'))
-  const answer = JSON.parse(await watch(path, ...options.on ? ['--on', options.on] : []))
-  for (const note of answer.notes) note.step = steps.findLast(({ at }) => at <= note.time)?.text
+  // Beside the film, as it is needed again when the review was cut off. An older rex-dailies can't show them.
+  const list = `${path}.steps.json`, shows = knows.includes('--steps')
+  if (shows) writeFileSync(list, JSON.stringify(steps), { mode: 0o600 })
+  const answer = JSON.parse(await watch(path, ...shows ? ['--steps', list] : [], ...options.on ? ['--on', options.on] : []))
+  for (const note of answer.notes) note.step ??= steps.findLast(({ at }) => at <= note.time)?.text
   return { ...stopped, ok: JSON.stringify(answer) }
 }
 
-const result = await (command === 'check' ? check(words) : options.ask ? watched() : start(message)).catch(error => ({ error: error.message }))
+const result = await (command === 'check' ? check(words) : command === 'voice' ? voices() : options.ask ? watched() : start(message)).catch(error => ({ error: error.message }))
 const mine = result.over?.length || (command === 'ask' && result.error) ? pane ?? paneIn(block) : undefined
 if (mine) for (const id of new Set([...result.over ?? [], ...result.error && options.step ? [options.step] : []])) await over(mine, id)
 if (result.error) { console.error(result.error); process.exit(1) }

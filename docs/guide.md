@@ -106,6 +106,28 @@ rex-browser-do script --on iPad "This order was never paid, so I cancel it." "Th
 If another agent asks you for something meanwhile, its page comes to the front, as always. Go back with the tabs button within a minute, or the
 presentation breaks off.
 
+### A film with your voice
+
+With [rex-recorder](https://github.com/hung-eggie-do-covergo/rex-recorder), you say the lines and the agent performs the demo to your voice. One device is enough: recording, watching and fixing are tabs in
+the same page, one after the other.
+
+1. **You say each line,** in one of two ways. Nothing has to be timed.
+   - **While you present.** A strip under the page keeps your voice. It records nothing until you tap it, and shows a light while it does. Each step waits for your **Next**. With a script on a second
+     device, the strip is there, not on the page that others see.
+   - **Before the film.** The agent asks for all lines at once.
+2. **The agent films the demo again,** and each step takes as long as your line. You don't have to be there.
+3. **You watch the film** in rex-dailies, if you have it, and leave notes. Say a line again right in a note, if you like.
+4. **The agent changes that line or step and films it again.** The rest keeps your voice. It is the same when the app has changed later.
+
+```sh
+rex-browser-do record start
+rex-browser-do say "This order was never paid, so I cancel it." --at "Cancel order" --voice takes/01.wav --part 1.42-4.1
+rex-browser-do click "Cancel order"
+rex-browser-do record stop --ask --to demo.mp4
+```
+
+A film stops at 5 minutes. You hear your voice in the film, not on the page while it is being made.
+
 ## Alerts
 
 `ask` marks the agent's tab in Rex as waiting, with its message. On a Mac, Rex can turn that into a notification, a sound and a Dock

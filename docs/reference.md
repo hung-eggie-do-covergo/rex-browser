@@ -69,7 +69,9 @@ Numbers come from the last `look`. After the page changes, look again, or use na
 | `ask` | Waits for them again, after an `ask` that was cut off. |
 | `show [URL] [--on DEVICE]` | Opens the browser on the device where the person uses this terminal, or on the one you name. On the agent's tab if it has one, or on a new tab with URL. |
 | `say TEXT [--at THING]` | In a [presentation](guide.md#a-live-presentation): shows TEXT on a card to who watches the agent's tab, points at THING, and returns once it can be read or they tap Next. THING is a number or a name, as with `click`. At most 300 characters. If nobody watches for a minute, it fails, but while a recording runs it goes on without them. |
+| `say TEXT --voice FILE [--part FROM-TO]` | The same, for as long as this sound lasts, or these seconds of it. A recording that runs has the sound at that moment. |
 | `say` | Takes the words away. `close` does too, and two minutes without a command. |
+| `voice --out FOLDER [--lang LANG]` | Keeps the person's voice while they present, as one take for each `say`, with rex-recorder. They turn the microphone on in a strip under the page, or under the script. Each `say` waits for their Next meanwhile. Waits until the presentation ends, and prints the takes as JSON. |
 | `script` | Says whether Rex runs on another device than the one with the demo, so whether to ask the person about a script. |
 | `script --on DEVICE LINE...` | Shows these lines on DEVICE, as a [script for who presents](guide.md#present-it-to-others). From then on the words of `say` show only there, unless the person turns on **Captions** in it, and `say` waits for their Next. Up to 100 lines, each in quotes. It ends with `say` without words, or `close`. |
 | `quit` | Closes the browser for everyone. |
@@ -87,6 +89,8 @@ Numbers come from the last `look`. After the page changes, look again, or use na
 | `--as NAME` | Be another agent, with tabs of its own. For subagents that share a terminal. |
 | `--on DEVICE` | A part of the device's name in `rex client ls`. |
 | `--at THING` | What `say` points at: a number from `look`, or a name. |
+| `--voice FILE`, `--part FROM-TO` | With `say`: the sound of its words, and which seconds of it. |
+| `--out FOLDER`, `--lang LANG` | With `voice`: where the takes go, and the language that is spoken, such as `vi-VN`. |
 | `--to FILE` | Where `shot`, `record stop` or `download` saves. Otherwise it is deleted when the browser closes. |
 | `--review TEXT` | With `shot` or `record stop`: also puts it in the tldp pane, for a person to look at. |
 | `--profile DIR` | Use the Chrome profile in DIR. |

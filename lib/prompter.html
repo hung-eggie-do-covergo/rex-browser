@@ -14,15 +14,20 @@
   .working #now { opacity: .45 }
   ol { margin: 0; padding: 0; list-style: none; font-size: clamp(18px, 2.4vw, 24px); color: #a1a1a6 } li { margin: 0 0 14px; overflow-wrap: anywhere } li + li { opacity: .7 }
   footer { display: flex; gap: 12px; padding: 14px max(20px, 4vw) max(20px, env(safe-area-inset-bottom)); background: #1a1a1c; border-top: 1px solid #ffffff1a }
+  iframe.live { position: static; flex: none; width: 100%; height: 44px; border: 0; border-top: 1px solid #ffffff1a }
   button { min-height: 64px; padding: 0 28px; border: 0; border-radius: 16px; font: 600 20px system-ui; color: #f5f5f7; background: linear-gradient(#48484d, #36363a); box-shadow: inset 0 1px #ffffff2e, 0 4px 14px #0006; touch-action: manipulation }
   #next { flex: 1; background: linear-gradient(#2b8df5, #0a6ad6) } button:active { filter: brightness(.85) } button:disabled { opacity: .4 } :focus-visible { outline: 3px solid #fff; outline-offset: 2px }
 </style>
 <main><header><small id="where">Connecting…</small><button id="captions" aria-pressed="false">Captions off</button></header><p id="now" aria-live="polite"></p><ol id="later"></ol></main>
 <footer><button id="pause">Pause</button><button id="next" disabled>Next</button></footer>
 <script>
+const main = document.querySelector('main')
 const $ = id => document.getElementById(id), page = location.pathname
 let told, over = false
-const show = ({ lines, at, text, reading, held, asked, captions, hidden }) => {
+STRIP
+const show = ({ lines, at, text, reading, held, asked, captions, hidden, live, over: ended }) => {
+  if (ended) { showStrip(live); return close() }
+  showStrip(live)
   $('captions').ariaPressed = captions
   $('captions').textContent = `Captions ${captions ? 'on' : 'off'}`
   document.body.classList.toggle('working', !reading || held)
@@ -33,14 +38,14 @@ const show = ({ lines, at, text, reading, held, asked, captions, hidden }) => {
   $('pause').textContent = held && !asked ? 'Resume' : 'Pause'
   $('pause').disabled = asked
 }
-const end = () => {
-  over = true
+const close = () => {
   document.body.classList.remove('working')
   $('where').textContent = ''
   $('now').textContent = 'The presentation is over.'
   $('later').replaceChildren()
   document.querySelector('footer').hidden = $('captions').hidden = true
 }
+const end = () => { over = true; showStrip(); close() }
 const look = async () => {
   try {
     const answer = await fetch(`${page}/state`)

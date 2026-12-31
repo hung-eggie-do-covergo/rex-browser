@@ -59,6 +59,29 @@ If it says there is no second device, don't ask.
 One short sentence each. Say why, not only what. `--at` takes a number or name from `look`. `say` without words ends it.
 If a step fails they see a calm line, not the error: find out what happened, say it in a few words, and go on from there.
 
+### A film with your user's voice
+
+When they want a narrated demo or a video of it. One device is enough. Offer it after a demo they liked, but don't start by yourself. Needs rex-recorder.
+
+1. Write the steps as a shell script file, so that you can perform them again. Try them all without `say` first.
+2. Get their voice. Either they say the lines on their own: `rex-recorder ask --file lines.txt --out takes/`. Or they present now and you keep it: after `show` (and `script`), start
+   `rex-browser-do voice --out takes/`, tell them in chat to tap the strip to turn the microphone on, and run the steps. End with `say` without words.
+   Run either in the background. Its JSON has a `file` and `speech` for each line. If they said something else, `heard` is your new text. A line with `file: null` wasn't said: ask for it.
+3. Put them into the script, and film. Start from the same data each time, as the demo changes the app:
+
+```bash
+rex-browser-do open http://localhost:3000 && sleep 1.5 && rex-browser-do record start &&
+rex-browser-do say "The total is wrong, so I correct it." --at "Total" --voice takes/01.wav --part 1.42-4.1 && rex-browser-do type "Total" 120 &&
+rex-browser-do record stop --ask --to demo.mp4
+```
+
+`--part` is `from` and `to` of `speech`. No `show` or `script` here: nobody has to watch while you film.
+4. Each note they send has the `step` it is about, with your line in quotes. A note with a `take` is a new recording of that line: use its `file` and `speech` instead.
+   If the take has `lines`, it covers all of those: make them one `say`, or ask for them one by one.
+   Change only what they said, film again to the same `demo.mp4`, and they see their old notes beside it.
+
+Keep the script and `takes/` with the project. When the app changes, film again, and only ask for lines that are different.
+
 ## With a tldp pane
 
 - `ask` shows in your pane by itself. Don't add a step for it.
