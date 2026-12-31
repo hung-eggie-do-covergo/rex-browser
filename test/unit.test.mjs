@@ -3,7 +3,7 @@ import { accept } from '../lib/socket.mjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { crc32, deflateSync } from 'node:zlib'
-import { brief } from '../lib/agents.mjs'
+import { brief, reading } from '../lib/agents.mjs'
 import { layoutFor } from '../lib/app.mjs'
 import { renderBar, siteOf, toUrl } from '../lib/bar.mjs'
 import { InputParser } from '../lib/input.mjs'
@@ -182,4 +182,9 @@ test('long queries are cut from the addresses agents see', () => {
   assert.equal(brief('https://a.example/watch?v=abc#t'), 'https://a.example/watch?v=abc#t')
   assert.equal(brief(`https://a.example/login?state=${'x'.repeat(100)}`), 'https://a.example/login?…')
   assert.equal(brief(`https://a.example/#token=${'x'.repeat(100)}`), 'https://a.example/?…')
+})
+
+test('words stay as long as they take to say', () => {
+  assert.equal(reading('One two three four five.'), 2800)
+  assert.ok(reading('批准之前什么都不会发送') > 2000)
 })

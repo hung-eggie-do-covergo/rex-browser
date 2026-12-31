@@ -68,6 +68,8 @@ Numbers come from the last `look`. After the page changes, look again, or use na
 | `ask MESSAGE --screen` | The same, and lets them open this Mac's whole screen, with this browser as a normal window on the agent's page. Works without a tab too. Needs Screen Sharing to be on. |
 | `ask` | Waits for them again, after an `ask` that was cut off. |
 | `show [URL] [--on DEVICE]` | Opens the browser on the device where the person uses this terminal, or on the one you name. On the agent's tab if it has one, or on a new tab with URL. |
+| `say TEXT [--at THING]` | In a [presentation](guide.md#a-live-presentation): shows TEXT on a card to who watches the agent's tab, points at THING, and returns once it can be read or they tap Next. THING is a number or a name, as with `click`. At most 300 characters. If nobody watches for a minute, it fails, but while a recording runs it goes on without them. |
+| `say` | Takes the words away. `close` does too, and two minutes without a command. |
 | `quit` | Closes the browser for everyone. |
 
 ### Checks
@@ -82,6 +84,7 @@ Numbers come from the last `look`. After the page changes, look again, or use na
 | --- | --- |
 | `--as NAME` | Be another agent, with tabs of its own. For subagents that share a terminal. |
 | `--on DEVICE` | A part of the device's name in `rex client ls`. |
+| `--at THING` | What `say` points at: a number from `look`, or a name. |
 | `--to FILE` | Where `shot`, `record stop` or `download` saves. Otherwise it is deleted when the browser closes. |
 | `--review TEXT` | With `shot` or `record stop`: also puts it in the tldp pane, for a person to look at. |
 | `--profile DIR` | Use the Chrome profile in DIR. |

@@ -35,6 +35,21 @@ Add `--to FILE` to keep a shot or video, since the others are deleted when the b
 
 Give each subagent a name with `--as NAME`, or it shares your tabs.
 
+## Present something live
+
+When your user wants to watch a demo, `say` puts your words on their page, points at what comes next and waits until they are read. Never use `sleep` for that.
+Try all steps first, then join them with `&&`, so that there are no gaps while you think, and run them in the background, as your user can pause:
+
+```bash
+rex-browser-do open http://localhost:3000 && rex-browser-do show &&
+rex-browser-do say "The total is wrong, so I correct it." --at "Total" && rex-browser-do type "Total" 120 &&
+rex-browser-do say "Nothing is sent until somebody approves it." --at "Approve" && rex-browser-do click "Approve" &&
+rex-browser-do wait "Approved" && rex-browser-do say "And that is all." && rex-browser-do say
+```
+
+One short sentence each. Say why, not only what. `--at` takes a number or name from `look`. `say` without words ends it.
+If a step fails they see a calm line, not the error: find out what happened, say it in a few words, and go on from there.
+
 ## With a tldp pane
 
 - `ask` shows in your pane by itself. Don't add a step for it.

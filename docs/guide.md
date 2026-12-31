@@ -1,7 +1,7 @@
 # rex-browser guide
 
 [The first sign-in](#the-first-sign-in) · [Use the page](#use-the-page) · [Share it with an agent](#share-it-with-an-agent) ·
-[Talk and Point](#talk-and-point) · [Alerts](#alerts) · [Pictures and recordings](#pictures-and-recordings) · [Extensions](#extensions) ·
+[Talk and Point](#talk-and-point) · [A live presentation](#a-live-presentation) · [Alerts](#alerts) · [Pictures and recordings](#pictures-and-recordings) · [Extensions](#extensions) ·
 [With tldp](#with-tldp) · [With rex-recorder and rex-dailies](#with-rex-recorder-and-rex-dailies) · [When it closes](#when-it-closes) · [The Mac's whole screen](#the-macs-whole-screen) · [Safety](#safety) · [What doesn't work](#what-doesnt-work) ·
 [When something is wrong](#when-something-is-wrong)
 
@@ -65,6 +65,28 @@ These need an agent that runs in a Rex terminal. When it isn't clear which termi
 - **Point**, in Talk, picks something on the page to say something about. The agent gets the exact button or field, with a number to use it by.
   Or drag a box over an area: the agent gets a picture of just that, and what is inside it.
 - **Open its terminal in Rex** is the arrow at the top of Talk.
+
+## A live presentation
+
+An agent can show you how something works, on your device, while you watch. It says what it does with `say`:
+
+```sh
+rex-browser-do open https://shop.example/orders && rex-browser-do show &&
+rex-browser-do say "This order was never paid, so I cancel it." --at "Cancel order" &&
+rex-browser-do click "Cancel order" &&
+rex-browser-do wait "Cancelled" &&
+rex-browser-do say "The customer gets an email right away." &&
+rex-browser-do say
+```
+
+- **The words** are on a card over the page, and the agent's cursor and a frame show what it uses next. The website itself isn't changed.
+- **It goes on by itself** after the time it takes to say the words aloud. **Next** goes on at once.
+- **Pause** holds it for as long as you like, also to try something yourself. **Resume** carries on from there.
+- **When a step fails,** the card only says that something didn't go as planned. The agent gets the error, and can go on.
+- **In a recording,** the words are in the list of steps, with their times. The card isn't in the video.
+
+If another agent asks you for something meanwhile, its page comes to the front, as always. Go back with the tabs button within a minute, or the
+presentation breaks off.
 
 ## Alerts
 

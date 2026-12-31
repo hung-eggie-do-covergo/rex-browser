@@ -50,6 +50,9 @@ interrupted it all the time, so now only **Pause** and `ask` make it wait.
 If you used the tab in the last few seconds, `type` fills the field in one go and gives you back the focus, instead of clicking and typing key by
 key. The agent's next command says that you used the tab.
 
+A presentation is the one time that Pause doesn't make the agent's command fail. The command waits for Resume, or a script would break off in front
+of whoever watches. The words are drawn by the page on the device, like the agent's cursor, so a website can't see or change them.
+
 ## What Rex does
 
 rex-browser only uses Rex's own command line:

@@ -66,6 +66,16 @@
   #hand div { position: absolute; left: 24px; top: 26px; display: flex; align-items: center; gap: 5px; max-width: 260px; padding: 3px 8px 3px 4px; border-radius: 4px; font-size: 12px; color: #fff; background: #1d1d1f }
   #hand div span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } #hand .rex { width: 16px; height: 16px }
   #aim { position: absolute; border: 2px solid var(--blue); border-radius: 4px; background: #0a75e822; pointer-events: none }
+  /* What an agent says in a presentation. Taps go through it to the page, except on Next. */
+  #target { position: absolute; box-sizing: border-box; border: 3px solid var(--blue); border-radius: 8px; box-shadow: 0 0 0 4px #0a75e833, 0 6px 24px #0004; pointer-events: none; animation: arrive .35s ease-out }
+  #card { position: absolute; left: 50%; bottom: 28px; translate: -50%; box-sizing: border-box; display: flex; align-items: center; gap: 14px; width: max-content; max-width: min(720px, 100% - 32px); padding: 14px 16px 14px 20px; color: #f5f5f7; background: linear-gradient(#3a3a3ee6, #1a1a1ce6); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); border: 1px solid #ffffff24; border-radius: 16px; box-shadow: inset 0 1px #ffffff2e, 0 14px 44px #0007; pointer-events: none }
+  #card.high, main:has(#panel:not([hidden])) #card { top: 28px; bottom: auto }
+  #card p { margin: 0; min-width: 0; font-size: 19px; line-height: 1.4; text-wrap: pretty; overflow-wrap: anywhere }
+  #onward { flex: none; min-width: 44px; min-height: 44px; padding: 0 16px; border-radius: 10px; font-weight: 600; background: #ffffff24; pointer-events: auto } #onward:active { background: #ffffff3d }
+  #busy { flex: none; display: flex; gap: 5px } #busy i { width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: .25; animation: busy 1.2s .5s infinite } #busy i:nth-child(2) { animation-delay: .7s } #busy i:nth-child(3) { animation-delay: .9s }
+  @keyframes busy { 30% { opacity: 1 } 60% { opacity: .25 } }
+  @keyframes arrive { from { opacity: 0; scale: 1.15 } }
+  @media (prefers-reduced-motion: reduce) { #target, #busy i { animation: none } #busy i { opacity: .7 } }
   .pointing canvas { cursor: crosshair }
   /* Dark in both modes, because the terminal's own colours are made for that. */
   #panel { color-scheme: dark; position: absolute; right: 16px; bottom: 16px; box-sizing: border-box; display: flex; flex-direction: column; width: min(680px, 100% - 32px); max-height: min(440px, 60%); color: #ececee; background: #1a1a1ce8; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); border: 1px solid #ffffff1f; border-radius: 14px; box-shadow: 0 12px 40px #0006 }
@@ -170,6 +180,8 @@
 <main><canvas></canvas><textarea id="keys" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type here"></textarea>
   <div id="hand"><img alt=""><div></div></div>
   <div id="aim" hidden></div>
+  <div id="target" hidden></div>
+  <section id="card" hidden><p aria-live="polite"></p><button id="onward">Next</button><span id="busy" role="img" aria-label="Working"><i></i><i></i><i></i></span></section>
   <section id="panel" hidden><header><h2></h2><button id="goTo" aria-label="Open its terminal in Rex" title="Open its terminal in Rex"><svg><use href="#i-out"/></svg></button><button id="hush" aria-label="Close"><svg><use href="#i-cross"/></svg></button></header>
     <div id="screen"></div>
     <form><div id="tip" aria-hidden="true"><svg><use href="#i-finger"/></svg><span>Point at something on the page</span></div><button type="button" id="point" aria-label="Point at something" title="Point at something"><svg><use href="#i-aim"/></svg><span></span></button><input id="words" aria-label="Message to the agent" placeholder=" " autocomplete="off" enterkeyhint="send"><button id="post" aria-label="Send"><svg><use href="#i-up"/></svg></button></form></section>
@@ -199,6 +211,7 @@ let room, fields = [], inputAt = 0, delays = [], painted = [], delay = '', rate 
 function size() {
   const width = main.clientWidth, height = main.clientHeight, scale = devicePixelRatio > 1 ? 2 : 1
   room = { width, height, scale }
+  $('target').hidden = true
   send({ type: 'size', width, height, scale, picture: $('picture').value })
 }
 // A cookie, because the port can change and other storage is kept per port.
@@ -314,7 +327,8 @@ const count = bytes => {
   if (painted.length > 5) rate = `${Math.round((painted.length - 1) * 1000 / (now - painted[0]))} fps`
   $('delay').textContent = [delay, rate, `${Math.ceil(bytes / 1024)} KB`].filter(Boolean).join(' · ')
 }
-const touched = () => { inputAt ||= performance.now() }
+// The frame of a presentation doesn't move along with the page.
+const touched = () => { inputAt ||= performance.now(); $('target').hidden = true }
 
 /** A question on a card. Resolves to true, false, or what was typed. */
 function question({ symbol, title, text, small, yes = 'OK', no = 'Cancel', typed }) {
@@ -412,12 +426,36 @@ const showHand = ({ x, y, doing }) => {
   const words = document.createElement('span')
   words.textContent = doing
   $('hand').lastChild.replaceChildren(rex(), words)
+  $('hand').lastChild.hidden = false
   $('hand').style.opacity = 1
   $('hand').style.transform = `translate(${x}px, ${y}px)`
   setTimeout(() => ripple({ x, y }), 280)
   clearTimeout(resting)
   resting = setTimeout(() => { $('hand').style.opacity = 0 }, 3000)
 }
+/** The words of a presentation. The hand goes where the agent acts next, and waits there. */
+let cardNow
+const showCard = agent => {
+  const card = agent?.message ? undefined : agent?.card
+  $('card').hidden = !card
+  if (!card?.box) $('target').hidden = true
+  if (!card) { cardNow = undefined; return }
+  $('onward').hidden = !card.reading || agent.held
+  $('busy').hidden = card.reading || agent.held
+  if (cardNow === card.id) return
+  cardNow = card.id
+  $('card').firstChild.textContent = card.text
+  const { x, y, width, height } = card.box ?? {}
+  $('card').classList.toggle('high', !!card.box && y + height / 2 > main.clientHeight * .6)
+  if (!card.box) return
+  Object.assign($('target').style, { left: `${x - width / 2 - 8}px`, top: `${y - height / 2 - 8}px`, width: `${width + 16}px`, height: `${height + 16}px` })
+  $('target').hidden = false
+  clearTimeout(resting)
+  $('hand').lastChild.hidden = true
+  $('hand').style.opacity = 1
+  $('hand').style.transform = `translate(${x}px, ${y}px)`
+}
+$('onward').onclick = () => { keys.blur(); send({ type: 'next' }) }
 /** The agent's list from its tldp pane. */
 const showSteps = steps => {
   $('steps').hidden = !steps?.all
@@ -528,6 +566,7 @@ const bar = () => {
 }
 const strap = agent => {
   if (front) agent = undefined
+  showCard(agent)
   if (mirror && !agent?.screen) mirrored(false)
   $('strap').classList.toggle('alone', !agent)
   asks = !!agent?.message
