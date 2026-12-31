@@ -29,6 +29,15 @@ Chrome on the first Mac. The login stays there, where your agent needs it.
 </tr>
 </table>
 
+## Present with it
+
+Your agent does the clicking, and you do the talking. Press **Present** while it works: it shows what it does next, and waits for your **Next**.
+Write a line for each step if you like, on this device or on a second one that the others don't see.
+
+<img src="docs/present.gif" width="100%" alt="A person presses Present while an agent works on an order. The page says Next: Type in Total. They write The total is wrong, so I fix it, and press Next, and the agent corrects the total. The same with the button Approve. Then the page offers Make the film.">
+
+*The real page. The shop is made up, and the person and the agent are scripted.* [More on presenting](docs/guide.md#present-by-yourself).
+
 ## Good to know
 
 **It only works with Rex, and it only works because of Rex.** Rex carries the page to your other devices, tells you when an agent
@@ -108,6 +117,23 @@ in a terminal. Look there first if that is what you want.
 <td><a href="https://github.com/hung-eggie-do-covergo/rex-dailies">rex-dailies</a> shows you a draft video, and your agent gets your notes.</td>
 </tr>
 </table>
+
+**Present once, and keep the film.** Turn on your voice while you present. The agent performs the demo again to your words, and the film opens by itself for your notes.
+
+<img src="docs/together.gif" width="100%" alt="A person presents an order page and keeps their voice, with rex-recorder's strip under the page. They press Make the film. The agent performs the steps again, the film opens in rex-dailies, and they write a note on one step.">
+
+<table>
+<tr>
+<td width="50%"><img src="docs/together-voice.png" alt="The line to say over the page, and rex-recorder's strip below it, recording"></td>
+<td width="50%"><img src="docs/together-note.png" alt="The film in rex-dailies, with its lines and steps beside it, and a note on the step Clicking Approve"></td>
+</tr>
+<tr>
+<td>Your voice, line by line, while you present.</td>
+<td>A note on a step, which your agent gets with the frame.</td>
+</tr>
+</table>
+
+*The real three tools, sped up. The shop is made up, the person is scripted, and the voice is the Mac's.*
 
 Each works alone. [More about the three together](docs/guide.md#with-rex-recorder-and-rex-dailies).
 

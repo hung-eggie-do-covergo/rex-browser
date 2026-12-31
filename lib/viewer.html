@@ -459,6 +459,8 @@ const showCard = agent => {
   $('line').placeholder = card.text && card.reading ? 'Change your line' : 'What you say here, or leave it empty'
   $('doing').textContent = agent.held ? 'Paused' : card.doing ? `Next: ${card.doing}` : card.reading ? '' : idleWords(agent.pausing)
   $('mic').hidden = $('beside').hidden = !!card.presented || !!card.filming || card.film !== undefined || !!agent.keeps
+  // The buttons that end it need its room.
+  if (agent.pausing?.steps) $('beside').hidden = true
   $('onward').hidden = !card.stage && !card.reading || agent.held || card.presented || card.filming
   $('card').classList.toggle('filming', !!card.filming)
   $('onward').disabled = !card.reading && !unsaid() && !agent.pausing?.steps
