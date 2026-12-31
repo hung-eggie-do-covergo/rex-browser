@@ -119,7 +119,7 @@ When no step waits any more, the page says so and offers **Make the film** and *
 
 ### A film with your voice
 
-With [rex-recorder](https://github.com/hung-eggie-do-covergo/rex-recorder), you say the lines and the agent performs the demo to your voice. One device is enough: recording, watching and fixing are tabs in
+With [rex-recorder](https://github.com/hung-eggie-do-covergo/rex-recorder), you say the lines and the agent performs the demo to your voice. It needs rex-recorder 0.2.0, and rex-dailies 0.3.0 to watch it, or newer. One device is enough: recording, watching and fixing are tabs in
 the same page, one after the other.
 
 1. **You say each line,** in one of two ways. Nothing has to be timed.
